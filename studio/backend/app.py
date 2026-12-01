@@ -175,8 +175,21 @@ def verified_evidence(i:str):
 
 @app.get('/api/benchmark/export/{name}')
 def benchmark_export(name:str):
- if name not in ('benchmark_results.csv','benchmark_results.json','benchmark_chart.svg','benchmark_chart.png'):
+ if name not in BENCHMARK_EXPORTS:
   raise HTTPException(404)
  p=ROOT/'docs/presentation'/name
  if not p.is_file():raise HTTPException(404)
  return FileResponse(p,filename=name)
+
+# Portable benchmark snapshots only; no runner state or raw trace in this release.
+BENCHMARK_EXPORTS = frozenset(
+    ['benchmark_results.csv', 'benchmark_results.json', 'benchmark_chart.svg', 'benchmark_chart.png',
+     'benchmark-artifact-previews.png', 'geotree_create30_studio.jpg']
+    + ['geotree_create30_' + name for name in (
+        'comparison.svg', 'comparison.png', 'tasks.svg', 'tasks.png',
+        'efficiency.svg', 'efficiency.png', 'scores.csv', 'results.json', 'summary.md')]
+)
+
+@app.get('/api/create30')
+def create30_snapshot():
+    return json.loads((ROOT / 'docs/presentation/geotree_create30_results.json').read_text(encoding='utf-8'))

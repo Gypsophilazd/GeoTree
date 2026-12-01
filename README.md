@@ -27,6 +27,10 @@ Mock tests transport and persistence, not CAD. For genuine model-free CAD use **
 
 FastAPI and WebGL Studio live in studio/. Agent execution, OCC queries, evidence gates, budgets and Harbor adapters are under src/geotree/. The bounded repair edits one allowed numeric AST slot, checks the constraint and geometry outside the intended area, then independently replays. It is not general automatic CAD repair. See [architecture](docs/presentation/architecture.svg) and the [editable deck](docs/presentation/GeoTree_Contest_Draft.pptx).
 
+## E06.2 · Create-30
+
+The complete GeoTree Enhanced / GPT-6.2 Sol (high) run scored **44.89/100** on all 30 CAD Bench V3 text creation tasks (26 scored, 4 unscored counted as zero; 28 independently replayed). See the [evaluation report](docs/E06_2_GeoTree_Create30_Benchmark.md), [aggregate chart](docs/presentation/geotree_create30_comparison.png), [per-task CSV](docs/presentation/geotree_create30_scores.csv) and [actual artifact previews](docs/presentation/benchmark-artifact-previews.png). Studio reads the packaged summary offline; original CAD and traces are not published. The external leaderboard has different models and budgets; this is not an official ranking or causal ablation.
+
 ## Historical E06 development scores
 
 | Task | B0 native Codex | B1 raw | B2 passive evidence-gated |

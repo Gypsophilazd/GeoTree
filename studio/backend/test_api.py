@@ -20,4 +20,22 @@ class API(unittest.TestCase):
      self.assertEqual(t.post('/bridge/claim',json={}).json(),{})
     self.assertEqual(t.post('/api/jobs',json={'prompt':'third','provider':'Codex'}).status_code,409)
    finally:mod.DATA=orig
+ def test_create30_is_offline_and_preserves_unscored_results(self):
+  import math
+  from studio.backend.app import app
+  with TestClient(app) as t:
+   page=t.get('/')
+   self.assertIn('create30-lab', page.text)
+   self.assertIn('Historical Development', page.text)
+   data=t.get('/api/create30').json()
+   self.assertEqual((data['state'],data['final_n']),('COMPLETE',30))
+   self.assertEqual(len({row['task'] for row in data['rows']}),30)
+   self.assertTrue(math.isclose(data['create30'],100*sum(row['reward_for_aggregate'] for row in data['rows'])/30))
+   self.assertEqual(sum(row['raw_reward'] is None for row in data['rows']),4)
+   self.assertTrue(all('verifier_result_ref' not in row and 'trace' not in row for row in data['rows']))
+   self.assertEqual(t.get('/api/benchmark/export/geotree_create30_scores.csv').status_code,200)
+   self.assertEqual(t.get('/api/benchmark/export/benchmark-artifact-previews.png').status_code,200)
+   self.assertEqual(t.get('/api/benchmark/export/answer.FCStd').status_code,404)
+   self.assertEqual(t.get('/api/create30/l-90d0414cc9052d20-l1/trace.jsonl').status_code,404)
+
 if __name__=='__main__':unittest.main(verbosity=2)
