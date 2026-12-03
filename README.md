@@ -29,7 +29,7 @@ FastAPI and WebGL Studio live in studio/. Agent execution, OCC queries, evidence
 
 ## E06.2 · Create-30
 
-The complete GeoTree Enhanced / GPT-6.2 Sol (high) run scored **44.89/100** on all 30 CAD Bench V3 text creation tasks (26 scored, 4 unscored counted as zero; 28 independently replayed). See the [evaluation report](docs/E06_2_GeoTree_Create30_Benchmark.md), [aggregate chart](docs/presentation/geotree_create30_comparison.png), [per-task CSV](docs/presentation/geotree_create30_scores.csv) and [actual artifact previews](docs/presentation/benchmark-artifact-previews.png). Studio reads the packaged summary offline; original CAD and traces are not published. The external leaderboard has different models and budgets; this is not an official ranking or causal ablation.
+The GeoTree Create-30 score summary is **50.86/100** across 30 CAD Bench V3 text creation tasks. It combines the original GPT-6.2 Sol/high results with four local reruns; 28 tasks have scores and two unscored tasks count as zero. Runtime, token, CAD and replay figures describe the original historical run. See the [evaluation report](docs/E06_2_GeoTree_Create30_Benchmark.md), [aggregate chart](docs/presentation/geotree_create30_comparison.png), [per-task CSV](docs/presentation/geotree_create30_scores.csv) and [actual artifact previews](docs/presentation/benchmark-artifact-previews.png). Studio reads the packaged summary offline; original CAD and traces are not published. The external leaderboard has different models and budgets; this is not an official ranking or causal ablation.
 
 ## Historical E06 development scores
 

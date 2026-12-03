@@ -29,14 +29,19 @@ class TextExecutor(Executor):
         return dict(status='executed',command=cmd,exit_status=r.return_code,stdout=r.stdout or '',stderr=r.stderr or '',elapsed_sec=time.monotonic()-t)
 
 class EnhancedFeedback:
-    def __init__(self,base,env,logs,budget,public_sha):
+    def __init__(self,base,env,logs,budget,public_sha,outputs=('/app/answer.FCStd',)):
+        self.outputs=outputs
         self.base=base;self.env=env;self.logs=logs;self.budget=budget;self.public_sha=public_sha
     async def execute(self,p):
         raw=await self.base.execute(p)
-        if p.action!='run_freecad' or raw.get('exit_status')!=0:return raw
+        if p.action!='run_freecad' or raw.get('exit_status')!=0 or raw.get('artifact_exists') is False:return raw
+        reports={path:await self.inspect(p,path) for path in self.outputs}
+        return raw|{'task_grounded':reports[self.outputs[-1]]}|({'artifact_checks':reports} if len(reports)>1 else {})
+
+    async def inspect(self,p,path):
         limit=min(10,self.budget.remaining()-.1)
-        if limit<1:return raw|{'task_grounded':{'status':'NOT_RUN','reason':'trial_deadline'}}
-        cmd=f'exec timeout --signal=KILL {limit:.3f}s env HOME=/tmp/geotree-home OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /opt/conda/bin/python -I /opt/geotree-k/worker.py'
+        if limit<1:return {'status':'NOT_RUN','reason':'trial_deadline'}
+        cmd=f'exec timeout --signal=KILL {limit:.3f}s env HOME=/tmp/geotree-home OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 /opt/conda/bin/python -I /opt/geotree-k/worker.py {path}'
         t=time.monotonic()
         record=dict(action_id=p.request_id,command=cmd,observer_calls=1,repair_calls=0,model_calls=0)
         try:
@@ -51,11 +56,11 @@ class EnhancedFeedback:
             counts={s:sum(x['status']==s for x in rows) for s in ('PASS','FAIL','UNKNOWN','NOT_CHECKABLE')}
             details=[dict(id=x['candidate']['constraint_id'],expected=x['candidate']['expected_value'],measured=x['measured'],
                unit=x['candidate']['unit'],status=x['status'],reason=x['reason'],source=x['candidate']['source_text']) for x in rows if x['status']!='NOT_CHECKABLE']
-            return raw|{'task_grounded':dict(status=report['artifact_status'],action_id=p.request_id,artifact_sha256=report['artifact_sha256'],
-                counts=counts,checks=details,disposition=data['disposition'],repair=data['repair'],wall_sec=time.monotonic()-t)}
+            return dict(status=report['artifact_status'],action_id=p.request_id,artifact_sha256=report['artifact_sha256'],
+                counts=counts,checks=details,disposition=data['disposition'],repair=data['repair'],wall_sec=time.monotonic()-t)
         except (TimeoutError,ValueError,RuntimeError,KeyError,TypeError) as e:
             record.update(error=type(e).__name__,reason=str(e))
-            return raw|{'task_grounded':dict(status='ERROR',reason=type(e).__name__,action_id=p.request_id)}
+            return dict(status='ERROR',reason=type(e).__name__,action_id=p.request_id)
         finally:
             record['wall_sec']=time.monotonic()-t;log(self.logs/'verification.jsonl',record)
 

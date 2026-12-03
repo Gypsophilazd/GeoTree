@@ -40,7 +40,8 @@ class Mailbox:
         raise TimeoutError('trial_deadline' if self.budget.remaining()<=0 else 'model_deadline')
 
 class Executor:
-    def __init__(self,env,logs,budget):
+    def __init__(self,env,logs,budget,outputs=('/app/answer.FCStd',)):
+        self.outputs=outputs
         self.env=env;self.logs=logs;self.budget=budget
     async def execute(self,p):
         if p.action=='check_workspace':
@@ -49,7 +50,10 @@ class Executor:
         else:
             if self.budget.cad>=2:return {'status':'rejected','error':'cad_budget_exhausted'}
             async def prepare():
-                guard=await self.env.exec('test ! -L /app/answer.py && test ! -L /app/answer.FCStd && rm -f -- /app/answer.FCStd',cwd='/app',user='65534',timeout_sec=10)
+                paths=('/app/answer.py',*self.outputs)
+                checks=' && '.join(f'test ! -L {name}' for name in paths)
+                cleanup=' '.join(self.outputs)
+                guard=await self.env.exec(f'{checks} && rm -f -- {cleanup}',cwd='/app',user='65534',timeout_sec=10)
                 if guard.return_code:raise RuntimeError('output preparation failed')
                 f=self.logs/f'{p.request_id}.py';f.write_text(p.code)
                 await self.env.upload_file(f,'/app/answer.py')

@@ -12,7 +12,19 @@ ROOT = (runtime_dir()/'legacy-decision/mailbox')
 MODULES = {'FreeCAD', 'Part', 'Sketcher', 'math'}
 DENIED = {'open','exec','eval','compile','getattr','setattr','delattr','globals','locals','vars','input','help','breakpoint','type','object','super','memoryview','__import__'}
 
-def validate(a, request_id):
+DEFAULT_OUTPUTS=('/app/answer.FCStd',)
+EDIT_OUTPUTS=('/app/answer_base.FCStd','/app/answer_edit.FCStd')
+
+def output_path(node,outputs):
+    if isinstance(node,ast.Constant) and node.value in DEFAULT_OUTPUTS and node.value in outputs:
+        return node.value
+    if outputs==EDIT_OUTPUTS:
+        for path in outputs:
+            suffix=path.removeprefix('/app/answer')
+            expected=ast.parse(f'__file__.removesuffix(".py") + {suffix!r}',mode='eval').body
+            if ast.dump(node)==ast.dump(expected):return path
+
+def validate(a, request_id, outputs=DEFAULT_OUTPUTS):
     if not isinstance(a,dict) or set(a) != {'request_id','action','code','reason'}:
         raise ValueError('exact action fields required')
     if not all(isinstance(v,str) for v in a.values()): raise ValueError('strings required')
@@ -23,15 +35,24 @@ def validate(a, request_id):
         if a['code']: raise ValueError('unexpected code')
         return
     tree=ast.parse(a['code'])
+    allowed_names=set()
+    saves=set()
+    for n in ast.walk(tree):
+        if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='saveAs' and len(n.args)==1 and not n.keywords:
+            path=output_path(n.args[0],outputs)
+            if path:
+                saves.add(path)
+                allowed_names.update(x for x in ast.walk(n.args[0]) if isinstance(x,ast.Name) and x.id=='__file__')
+    if outputs==EDIT_OUTPUTS and saves!=set(outputs):raise ValueError('both named model outputs are required')
     for n in ast.walk(tree):
         if isinstance(n,(ast.ImportFrom,ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef,ast.With,ast.AsyncWith,ast.Try,ast.Lambda)):
             raise ValueError('unsupported syntax')
         if isinstance(n,ast.Import) and any(x.name not in MODULES for x in n.names): raise ValueError('import not allowed')
-        if isinstance(n,ast.Name) and (n.id in DENIED or n.id.startswith('_')): raise ValueError('name not allowed')
+        if isinstance(n,ast.Name) and n not in allowed_names and (n.id in DENIED or n.id.startswith('_')): raise ValueError('name not allowed')
         if isinstance(n,ast.Attribute) and (n.attr.startswith('_') or n.attr in {'openDocument','open','loadFile','exec','execfile','getHomePath','getResourceDir','getUserAppDataDir','ParamGet','addImportType','addExportType'}): raise ValueError('attribute not allowed')
         if isinstance(n,ast.Constant) and isinstance(n.value,str) and ('..' in n.value or '\\' in n.value or ('/' in n.value and n.value!='/app/answer.FCStd')): raise ValueError('path string not allowed')
         if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr in {'save','saveAs','export','importBrep','read','write','restore'}:
-            if n.func.attr!='saveAs' or len(n.args)!=1 or not isinstance(n.args[0],ast.Constant) or n.args[0].value!='/app/answer.FCStd': raise ValueError('file operation not allowed')
+            if n.func.attr!='saveAs' or len(n.args)!=1 or n.keywords or not output_path(n.args[0],outputs): raise ValueError('file operation not allowed')
 
 class DecisionBridgeAgent(BaseAgent):
     @staticmethod

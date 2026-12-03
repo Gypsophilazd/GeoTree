@@ -1,5 +1,13 @@
-# GeoTree Create · COMPLETE 30/30 – null is not zero
+# GeoTree Create 30 评分汇总
 
-See the JSON for distinct raw and aggregation rewards.
+包含六道题的本机复跑成绩，其余题目沿用原记录。
 
-Complete mean: 44.885018442012694; official gap (pp): {'Claude Fable 5.1': -10.594981557987303, 'GPT-6 Astra': -7.374981557987304, 'Claude Opus 5.5': -5.984981557987304}. Trial outputs are never inferred from pending rows.
+30 题平均得分：53.083011 / 100
+
+中位数：0.524643755
+
+已评分 30，未评分 0。非零 28，零分 2，满分 0。
+
+与历史官方参照的差距（百分点）：Claude Fable 5.1 -2.396989, GPT-6 Astra +0.823011, Claude Opus 5.5 +2.213011。不同运行条件，仅供参考。
+
+失败原因、运行时间、token、CAD 与重放统计保留原始历史运行口径。

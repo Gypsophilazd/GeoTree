@@ -38,21 +38,26 @@ def launch(specpath,argv,out,err,end,source=None):
     rc=s.run([sys.executable,__file__,'supervise',str(specpath)],timeout=max(.05,end-time.time())+2,creationflags=s.CREATE_NO_WINDOW).returncode
     return rc
 
-def relay(trial,local,end):
+def relay(trial,local,end,mailbox=None):
     if os.environ.get('GEOTREE_L_RUN_APPROVED')!='EXPLICIT_PAIR_APPROVAL':raise PermissionError('awaiting user approval for L pair')
     if not re.fullmatch(r'l-[0-9a-f]{16}-l[01]',trial):raise ValueError('invalid trial ID')
     local=Path(local).resolve();local.mkdir(exist_ok=False);(local/'minimal').mkdir()
     shutil.copyfile(Path(__file__).with_name('action-schema.json'),local/'schema.json')
-    target=os.environ['GEOTREE_RELAY_SSH_TARGET']; base=os.environ['GEOTREE_RELAY_RUN_ROOT'];
+    target=os.environ['GEOTREE_RELAY_SSH_TARGET'] if mailbox is None else None
+    base=os.environ['GEOTREE_RELAY_RUN_ROOT'] if mailbox is None else '/local'
     if not re.fullmatch(r'/[a-zA-Z0-9_./-]+',base):raise ValueError('Use a simple POSIX absolute run path')
     root=f'{base}/{trial}/mailbox'
+    mailbox=Path(mailbox) if mailbox is not None else None
     ssh=['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5',target]
     def remote(command,deadline=end):
         return s.run(ssh+[command],capture_output=True,check=True,timeout=max(.05,min(10,deadline-time.time())),creationflags=s.CREATE_NO_WINDOW).stdout
     try:
         for i in range(4):
             while time.time()<end:
-                raw=remote(f'if test -f {root}/terminal.json; then echo TERMINAL; elif test -f {root}/observation-{i}.json; then cat {root}/observation-{i}.json; fi')
+                if mailbox is not None:
+                    request=mailbox/f'observation-{i}.json'
+                    raw=b'TERMINAL' if (mailbox/'terminal.json').is_file() else request.read_bytes() if request.is_file() else b''
+                else:raw=remote(f'if test -f {root}/terminal.json; then echo TERMINAL; elif test -f {root}/observation-{i}.json; then cat {root}/observation-{i}.json; fi')
                 if raw.strip()==b'TERMINAL':write(local/'terminal.json',{'status':'agent_terminal'});return
                 if raw:break
                 time.sleep(.4)
@@ -83,8 +88,22 @@ def relay(trial,local,end):
             if role.is_file():cfg.append('model_instructions_file='+json.dumps(str(role)))
             for c in cfg:argv[-1:-1]=['-c',c]
             write(local/f'request-started-{i}.json',{'model':'gpt-6.2-sol','reasoning_effort':'high','time':time.time()})
+            if obs.get('drawing'):
+                if not re.fullmatch(r'[0-9a-f]{10,11}\.png',obs['drawing']):raise ValueError('invalid drawing name')
+                drawing=local/'drawing.png'
+                if mailbox is not None:shutil.copyfile(mailbox/'drawing.png',drawing)
+                else:s.run(['scp','-q',f'{target}:{root}/drawing.png',str(drawing)],check=True,timeout=10,creationflags=s.CREATE_NO_WINDOW)
+                argv[-1:-1]=['-i',str(drawing)]
             rc=launch(local/f'launch-{i}.json',argv,events,local/f'stderr-{i}.txt',model_end,local/f'request-{i}.txt')
             write(local/f'exit-{i}.json',{'returncode':rc,'time':time.time()})
+            if rc and events.is_file():
+                for line in events.read_text(encoding='utf-8-sig').splitlines():
+                    try:
+                        event=json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if event.get('type')=='error' and 'hit your usage limit' in event.get('message','').casefold():
+                        raise RuntimeError('codex_usage_limit')
             if rc or time.time()>=deadline:raise RuntimeError(f'model exit={rc} or deadline expired')
             ev=[json.loads(x) for x in events.read_text(encoding='utf-8-sig').splitlines()]
             if any(e.get('item',{}).get('type') not in ('agent_message','reasoning','error') for e in ev if e.get('item')):raise RuntimeError('unexpected model tool event')
@@ -93,12 +112,21 @@ def relay(trial,local,end):
             a=json.loads(response.read_text(encoding='utf-8-sig'))
             if set(a)!={'request_id','action','code','reason'} or a.get('request_id')!=obs['request_id'] or a['action'] not in obs['allowed_actions']:raise ValueError('invalid action schema or stale ID')
             reply=local/f'action-{i}.json';write(reply,dict(action=a,usage=usage))
+            if mailbox is not None:
+                if (mailbox/'terminal.json').exists():return
+                temp=mailbox/f'action-{i}.tmp'
+                shutil.copyfile(reply,temp)
+                temp.replace(mailbox/f'action-{i}.json')
+                continue
             s.run(['scp','-q',str(reply),f'{target}:{root}/action-{i}.tmp'],check=True,timeout=max(.05,min(10,deadline-time.time())),creationflags=s.CREATE_NO_WINDOW)
             if time.time()>=deadline:raise TimeoutError('late response')
             remote(f'test ! -f {root}/terminal.json && mv {root}/action-{i}.tmp {root}/action-{i}.json',deadline)
         write(local/'terminal.json',{'status':'decision_limit'})
     except Exception as e:
         write(local/'relay-error.json',{'error':type(e).__name__,'detail':str(e)})
+        if mailbox is not None:
+            if mailbox.is_dir():shutil.copyfile(local/'relay-error.json',mailbox/'relay-error.json')
+            raise
         try:s.run(['scp','-q',str(local/'relay-error.json'),f'{target}:{root}/relay-error.json'],timeout=5,check=False,creationflags=s.CREATE_NO_WINDOW)
         finally:raise
 

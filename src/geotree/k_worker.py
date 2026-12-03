@@ -31,5 +31,8 @@ def repair_policy(report):
 
 def main():
     i=Path('/opt/geotree-k/instruction.md').read_text(encoding='utf-8')
-    r=verify_file(Path('/app/answer.FCStd'),i)
+    import sys
+    model=sys.argv[1] if len(sys.argv)>1 else '/app/answer.FCStd'
+    if model not in ('/app/answer.FCStd','/app/answer_base.FCStd','/app/answer_edit.FCStd'):raise ValueError('invalid model output')
+    r=verify_file(Path(model),i)
     print('GEOTREE_K='+json.dumps(dict(public_sha256=digest(i),report=r,disposition=disposition(r),repair=repair_policy(r)),allow_nan=False))
