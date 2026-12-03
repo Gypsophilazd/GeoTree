@@ -1,4 +1,4 @@
-# GeoTree Studio Â· E06
+ÂÉa*m–‡–,´ÛLœS ?DVH½8Í½d‹7÷œ–‡–,´Ût# GeoTree Studio Â· E06
 
 GeoTree turns text into a parametric FreeCAD design and exposes its script, real feature meshes, and geometry checks. It combines a loopback Studio with a research harness for task-grounded verification and bounded repair.
 
@@ -29,7 +29,7 @@ FastAPI and WebGL Studio live in studio/. Agent execution, OCC queries, evidence
 
 ## E06.2 Â· Create-30
 
-The GeoTree Create-30 score summary is **50.86/100** across 30 CAD Bench V3 text creation tasks. It combines the original GPT-6.2 Sol/high results with four local reruns; 28 tasks have scores and two unscored tasks count as zero. Runtime, token, CAD and replay figures describe the original historical run. See the [evaluation report](docs/E06_2_GeoTree_Create30_Benchmark.md), [aggregate chart](docs/presentation/geotree_create30_comparison.png), [per-task CSV](docs/presentation/geotree_create30_scores.csv) and [actual artifact previews](docs/presentation/benchmark-artifact-previews.png). Studio reads the packaged summary offline; original CAD and traces are not published. The external leaderboard has different models and budgets; this is not an official ranking or causal ablation.
+The GeoTree Create-30 score summary is **56.42/100** across 30 CAD Bench V3 text creation tasks. It combines the original GPT-6.2 Sol/high results with six local reruns; all 30 tasks have scores. Runtime, token, CAD and replay figures describe the original historical run. See the [evaluation report](docs/E06_2_GeoTree_Create30_Benchmark.md), [aggregate chart](docs/presentation/geotree_create30_comparison.png), [per-task CSV](docs/presentation/geotree_create30_scores.csv) and [actual artifact previews](docs/presentation/benchmark-artifact-previews.png). Studio reads the packaged summary offline; original CAD and traces are not published. The external leaderboard has different models and budgets; this is not an official ranking or causal ablation.
 
 ## Historical E06 development scores
 
