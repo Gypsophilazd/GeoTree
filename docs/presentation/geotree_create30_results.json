@@ -1,4 +1,4 @@
-{
+ÂÉa*m–‡–,´ÛLœS ?DVH½8Í½d‹7÷œ–‡–,´Ût{
   "dataset": "gnucleus-ai/cad-bench@sha256:8a786725d3648a76282fc5868df06da3d5e00d603f283573a53430803465d78a",
   "protocol": {
     "model": "gpt-6.2-sol",
@@ -31,14 +31,14 @@
   "status": {
     "SCORED": 30
   },
-  "create30": 53.083011462802844,
-  "median_reward": 0.5246437545875786,
+  "create30": 56.41633861987929,
+  "median_reward": 0.5370783280489818,
   "median_scope": "audited terminal tasks only",
-  "mean_reward": 0.5308301146280284,
+  "mean_reward": 0.5641633861987929,
   "official_gap_pp": {
-    "Claude Fable 5.1": -2.396988537197153,
-    "GPT-6 Astra": 0.823011462802846,
-    "Claude Opus 5.5": 2.2130114628028466
+    "Claude Fable 5.1": 0.9363386198792938,
+    "GPT-6 Astra": 4.156338619879293,
+    "Claude Opus 5.5": 5.546338619879293
   },
   "failures": {
     "Windows relay SSH poll timeout": 2,
@@ -48,8 +48,8 @@
   },
   "valid_cad_rate": 0.9333333333333333,
   "replay_rate": 0.9333333333333333,
-  "zeros": 2,
-  "positive": 28,
+  "zeros": 1,
+  "positive": 29,
   "perfect": 0,
   "valid_cad": 28,
   "replay_pass": 28,
@@ -151,8 +151,8 @@
       "public_instruction_sha256": "6759eb65dd3f51270b1647c4f2a44e3b3b41fc09e1c99d153f9382d17ed90144",
       "attempts_observed": 1,
       "status": "SCORED",
-      "raw_reward": 0.0,
-      "reward_for_aggregate": 0.0,
+      "raw_reward": 0.999998147122933,
+      "reward_for_aggregate": 0.999998147122933,
       "tokens": 41196,
       "wall_s": 228.615654,
       "answer_py": true,
