@@ -15,7 +15,9 @@ def call(prompt,emit,transport=urllib.request.urlopen,key=None):
    if s==b'[DONE]':break
    e=json.loads(s);t=e.get('type')
    if t=='response.output_text.delta':parts.append(e['delta']);emit('response.output_text.delta',{'characters':len(e['delta'])})
-   elif t=='response.completed':final=e['response']
+   elif t=='response.completed':
+    final=e['response']
+    break
    elif t in ('error','response.failed','response.incomplete'):raise RuntimeError(t)
  if final is None:raise RuntimeError('DeepSeek stream missing completion')
  if not parts:parts=[c['text'] for o in final.get('output',[]) for c in o.get('content',[]) if c.get('type')=='output_text']

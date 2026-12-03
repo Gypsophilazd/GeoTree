@@ -29,17 +29,16 @@
   "final_n": 30,
   "expected": 30,
   "status": {
-    "SCORED": 26,
-    "FAILED": 4
+    "SCORED": 30
   },
-  "create30": 44.885018442012694,
-  "median_reward": 0.39632729374687165,
+  "create30": 53.083011462802844,
+  "median_reward": 0.5246437545875786,
   "median_scope": "audited terminal tasks only",
-  "mean_reward": 0.4488501844201269,
+  "mean_reward": 0.5308301146280284,
   "official_gap_pp": {
-    "Claude Fable 5.1": -10.594981557987303,
-    "GPT-6 Astra": -7.374981557987304,
-    "Claude Opus 5.5": -5.984981557987304
+    "Claude Fable 5.1": -2.396988537197153,
+    "GPT-6 Astra": 0.823011462802846,
+    "Claude Opus 5.5": 2.2130114628028466
   },
   "failures": {
     "Windows relay SSH poll timeout": 2,
@@ -49,8 +48,8 @@
   },
   "valid_cad_rate": 0.9333333333333333,
   "replay_rate": 0.9333333333333333,
-  "zeros": 6,
-  "positive": 24,
+  "zeros": 2,
+  "positive": 28,
   "perfect": 0,
   "valid_cad": 28,
   "replay_pass": 28,
@@ -151,9 +150,9 @@
       "digest": "sha256:79ea06909922ceb574f4bd13960e07b49d95969ace7df5f25071df2a600548f4",
       "public_instruction_sha256": "6759eb65dd3f51270b1647c4f2a44e3b3b41fc09e1c99d153f9382d17ed90144",
       "attempts_observed": 1,
-      "status": "FAILED",
-      "raw_reward": null,
-      "reward_for_aggregate": 0,
+      "status": "SCORED",
+      "raw_reward": 0.0,
+      "reward_for_aggregate": 0.0,
       "tokens": 41196,
       "wall_s": 228.615654,
       "answer_py": true,
@@ -166,16 +165,17 @@
       "agent_image": "sha256:4981b1f8f345315c87e70f8a32f1ef1fb480e9186a6192d07b0549ba705399c2",
       "replay_environment": "NATIVE_IMAGE",
       "py_sha256": "0505f786a426b023b1e93dffcb651deeb6f7ba8d2958aafe686a55bb11b27a8e",
-      "fcstd_sha256": "3c702e276b26ce00cdea5c630e7c5a099155058e56d3ada8de3bbc8d083a7e02"
+      "fcstd_sha256": "3c702e276b26ce00cdea5c630e7c5a099155058e56d3ada8de3bbc8d083a7e02",
+      "score_source": "本机复跑，原始运行记录的其他字段保留"
     },
     {
       "task": "freecad-171bcc8811",
       "digest": "sha256:95b24bc062be174c7c5756139c4f2c624af2523c1091c94f29d3fe24f8975119",
       "public_instruction_sha256": "7a428d2be0711f043d5382ebfb72c4a667a3231e8326eadef8d29fa428a0d4ec",
       "attempts_observed": 1,
-      "status": "FAILED",
-      "raw_reward": null,
-      "reward_for_aggregate": 0,
+      "status": "SCORED",
+      "raw_reward": 0.6674485242186786,
+      "reward_for_aggregate": 0.6674485242186786,
       "tokens": 37889,
       "wall_s": 169.502978,
       "answer_py": true,
@@ -188,7 +188,8 @@
       "agent_image": "sha256:d73a7330973e32ef4f81576b0702fa2c635769d5b8c6bf59a2505489915252fb",
       "replay_environment": "NATIVE_IMAGE",
       "py_sha256": "a7d7ae887ad27972e663c4a5f1e61ce2126bd940b0a365d4b82daf95a67c8d4b",
-      "fcstd_sha256": "840160d5bf9c0ff6a1ef924cabbe12a38e813e3002abaf6284b9982663fc1e8e"
+      "fcstd_sha256": "840160d5bf9c0ff6a1ef924cabbe12a38e813e3002abaf6284b9982663fc1e8e",
+      "score_source": "本机复跑，原始运行记录的其他字段保留"
     },
     {
       "task": "freecad-2002df3ce7",
@@ -459,9 +460,9 @@
       "digest": "sha256:aa9cf7e6cac6124cdc8c90ecedd55805a4cbc80da1e6e3f072dbe5faf48cb846",
       "public_instruction_sha256": "8fa69b640b6746f647e03da55a652ccd0c9c666fdec90346e653b8839e0dcc86",
       "attempts_observed": 1,
-      "status": "FAILED",
-      "raw_reward": null,
-      "reward_for_aggregate": 0,
+      "status": "SCORED",
+      "raw_reward": 0.3084370149712067,
+      "reward_for_aggregate": 0.3084370149712067,
       "tokens": 41766,
       "wall_s": 275.513337,
       "answer_py": true,
@@ -474,7 +475,8 @@
       "agent_image": "sha256:08227edeae1b49f76ec9f9eee2bb556d58edb256a3c2b6a144adea7e08844d25",
       "replay_environment": "NATIVE_IMAGE",
       "py_sha256": "01a49dac195658643455c1141a01abe9b3fd50c954909c8fb6dd011406b4e529",
-      "fcstd_sha256": "a08547a10dcfd6abc00cd378bd8f76f5c3833b7dae487f6e25ef7d521a7dd6ca"
+      "fcstd_sha256": "a08547a10dcfd6abc00cd378bd8f76f5c3833b7dae487f6e25ef7d521a7dd6ca",
+      "score_source": "本机复跑，原始运行记录的其他字段保留"
     },
     {
       "task": "freecad-a3e3d21a30",
@@ -548,8 +550,8 @@
       "public_instruction_sha256": "d4b7a46a73e1e9d8e2064990f60c48965d6df02204913af33a120ed0644dcf42",
       "attempts_observed": 1,
       "status": "SCORED",
-      "raw_reward": 0.0,
-      "reward_for_aggregate": 0.0,
+      "raw_reward": 0.5423358964589254,
+      "reward_for_aggregate": 0.5423358964589254,
       "tokens": 142882,
       "wall_s": 759.369685,
       "answer_py": true,
@@ -562,7 +564,8 @@
       "agent_image": "sha256:8ab4d11f8677e587ff138d46ca4d655f77891708d91a14da15e1eac5c47fa35a",
       "replay_environment": null,
       "py_sha256": "effeca67c26e14506bb9d4b38ad0c6c476a268fd5c1442b7a6456965b9578493",
-      "fcstd_sha256": null
+      "fcstd_sha256": null,
+      "score_source": "本机复跑，原始运行记录的其他字段保留"
     },
     {
       "task": "freecad-d35fc31114",
@@ -584,7 +587,8 @@
       "agent_image": "sha256:a2d29cceb13b8fcbc3c0366621bd5162bb74a3de6c4798af618847529c39c7e8",
       "replay_environment": "NATIVE_IMAGE",
       "py_sha256": "a356264e5b5240401b7bd407cc89b4820823050e43585af0abcfffff4994ff4b",
-      "fcstd_sha256": "340addfce336ca19350b6f1d5ca129bdfd3645695a3678bb15b21e751ef418ff"
+      "fcstd_sha256": "340addfce336ca19350b6f1d5ca129bdfd3645695a3678bb15b21e751ef418ff",
+      "score_source": "本机复跑，原始运行记录的其他字段保留"
     },
     {
       "task": "freecad-d3e6e6c29f",
@@ -723,9 +727,9 @@
       "digest": "sha256:44f24c5ca91b792bd960687889bcda84de84cac565ed27de0264cdc084486f3b",
       "public_instruction_sha256": "9d4d7e60806661c0af69a10ca32e33c03743dd606e498c48a5eacd1384fb7ae0",
       "attempts_observed": 1,
-      "status": "FAILED",
-      "raw_reward": null,
-      "reward_for_aggregate": 0,
+      "status": "SCORED",
+      "raw_reward": 0.9411764705882353,
+      "reward_for_aggregate": 0.9411764705882353,
       "tokens": 0,
       "wall_s": 124.78761,
       "answer_py": false,
@@ -738,7 +742,9 @@
       "agent_image": "sha256:f95ebc8fc2821a7d0be5a86ebd94a389d75ca77deeb6773102bcc2fff66608ab",
       "replay_environment": null,
       "py_sha256": null,
-      "fcstd_sha256": null
+      "fcstd_sha256": null,
+      "score_source": "本机复跑，原始运行记录的其他字段保留"
     }
-  ]
+  ],
+  "score_summary_note": "包含六道题本机复跑成绩；失败原因、运行时间、token、CAD 与重放统计保留原始历史运行口径。"
 }

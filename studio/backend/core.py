@@ -12,10 +12,10 @@ def cad(job,src,tag='artifact',replay=False):
  '--pids-limit','128','--user','65534:65534','--cap-drop','ALL','--security-opt','no-new-privileges','--read-only',
  '--tmpfs','/tmp:rw,nosuid,nodev,size=64m,mode=1777','--tmpfs','/app:rw,nosuid,nodev,size=128m,mode=1777',
  '-e','HOME=/tmp','-e','QT_QPA_PLATFORM=offscreen','-e','OMP_NUM_THREADS=1','-e','OPENBLAS_NUM_THREADS=1']
- for p,t,mode in [(script,'/in/answer.py','readonly'),(ROOT/'studio/backend/snapshot.py','/in/snapshot.py','readonly'),(out,'/out','')]:
+ for p,t,mode in [(script,'/in/answer.py','readonly'),(ROOT/'studio/backend/trace_worker.py','/in/trace_worker.py','readonly'),(ROOT/'studio/backend/snapshot.py','/in/snapshot.py','readonly'),(out,'/out','')]:
   cmd+=['--mount',f'type=bind,source={p},target={t}'+(','+mode if mode else '')]
  cmd+=['--workdir','/app','--entrypoint','/bin/bash',IMAGE,'-ec',
- 'cp /in/answer.py /app/answer.py; timeout -k 2 60 '+('freecadcmd /app/answer.py </dev/null' if replay else '/opt/conda/bin/python -I /app/answer.py')+
+ 'cp /in/answer.py /app/answer.py; timeout -k 2 60 '+('freecadcmd /app/answer.py </dev/null' if replay else '/opt/conda/bin/python -I /in/trace_worker.py')+
  '; test -s /app/answer.FCStd; timeout -k 2 35 /opt/conda/bin/python -I /in/snapshot.py; cp /app/answer.FCStd /out/answer.FCStd']
  r=subprocess.run(cmd,capture_output=True,text=True,timeout=110);(job/(tag+'.log')).write_text(r.stdout+'\n'+r.stderr)
  if r.returncode:raise ValueError('FreeCAD exit '+str(r.returncode)+': '+r.stderr[-1500:])

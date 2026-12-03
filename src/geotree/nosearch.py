@@ -29,9 +29,10 @@ class ObservationBuilder:
         return dict(request_id=str(uuid4()),turn=turn,instruction=instruction,history=list(history),remaining_steps=budget-turn,allowed_actions=['check_workspace','run_freecad','done'],script_policy='Straight-line Python only: import FreeCAD, Part, Sketcher, math; no def/class/with/try/lambda, reflection, filesystem or network APIs. Save only doc.saveAs("/app/answer.FCStd"). Use named PartDesign features, not baked Part::Feature. No dunder names. Script max 24000 chars. A rejection consumes one decision; use returned error to correct within remaining budget.')
 
 class ActionValidator:
-    def check(self, payload, observation):
+    def check(self, payload, observation, outputs=None):
         if observation['remaining_steps']<=0: raise ValueError('budget exhausted')
-        validate(payload,observation['request_id'])
+        if outputs is None:validate(payload,observation['request_id'])
+        else:validate(payload,observation['request_id'],outputs)
         return ActionProposal(**payload)
 
 class NoSearch:

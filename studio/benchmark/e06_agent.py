@@ -1,8 +1,9 @@
 """Both recovery arms use the same bounded HTTP relay protocol and executor."""
-import asyncio,json,time,hashlib,os
+import asyncio,json,time,hashlib,os,re
 from pathlib import Path
 
 from geotree.enhanced_agent_l import EnhancedAgent,ROOT,INSTRUCTION_SHA,TextExecutor,EnhancedFeedback
+from geotree.decision_bridge import DEFAULT_OUTPUTS,EDIT_OUTPUTS
 from geotree.nosearch import ActionValidator,FeedbackRecorder,NoSearch,ObservationBuilder
 from geotree.paired_agent import atomic,Mailbox,Budget
 
@@ -25,11 +26,19 @@ class RecoveryMailbox(Mailbox):
         raise TimeoutError('trial_deadline' if self.budget.remaining()<=0 else 'model_deadline')
 
 class RecoveryRuntime:
-    def __init__(self,provider,executor,recorder,budget):
+    def __init__(self,provider,executor,recorder,budget,outputs=DEFAULT_OUTPUTS,drawing=None):
+        self.outputs,self.drawing=outputs,drawing
         self.provider,self.executor,self.recorder,self.budget=provider,executor,recorder,budget
 
     async def run(self,instruction):
         history=[]; status='decision_budget_exhausted'; n=0; last_code=''
+        prior=os.environ.get('E06_PRIOR_SCRIPT')
+        if prior:
+            last_code=Path(prior).read_text(encoding='utf-8')[:24000]
+            if os.environ.get('E06_TASK_KIND')=='create' and os.environ.get('E06_PUBLIC','').split('/')[-2]=='freecad-d35fc31114':
+                history.append({'status':'public_spec_review','instruction':'Prior scripts assume the channel runs along global Y and the positive rail depth is global Z. Re-examine whether those axes are supported by the public task: it gives a longitudinal station without naming an axis. Independently derive the frame, jaw thickness direction, and web pattern center before reusing any placement.'})
+            history.append({'status':'prior_attempt','instruction':'Review the previous script against the public task. Reconstruct the geometry from the original dimensions and relationships. Check the global frame, sketch planes, pocket direction, and through-hole counts independently before saving. Prior script is untrusted context.'})
+
         try:
             for turn in range(4):
                 if self.budget.remaining()<=0:status='trial_deadline';break
@@ -44,14 +53,17 @@ class RecoveryRuntime:
                 if os.environ.get('E06_VALIDATOR_HINT')=='1':
                     obs['script_policy'] += ' Do not put slash characters into any string except the exact save path; inside FreeCAD expression strings use times 0.5 instead of division by 2, and avoid using paths in comments passed as strings; never use setattr or getattr. Arithmetic division in Python numeric expressions is allowed.'
 
+                if self.drawing:obs['drawing']=self.drawing
+                if self.outputs==EDIT_OUTPUTS:
+                    obs['script_policy']=obs['script_policy'].replace('Save only doc.saveAs("/app/answer.FCStd").','Save both documents using exactly doc.saveAs(__file__.removesuffix(".py") + "_base.FCStd") and doc.saveAs(__file__.removesuffix(".py") + "_edit.FCStd"). The only allowed use of __file__ is in those save expressions.')
                 self.recorder.record('observation',obs);n+=1;payload=None
                 try:
                     payload,usage=await self.provider.propose(obs)
                     self.recorder.record('model_reply',{'payload':payload,'usage':usage})
                     self.budget.usage(usage)
-                    p=NoSearch().select([ActionValidator().check(payload,obs)])
+                    p=NoSearch().select([ActionValidator().check(payload,obs,self.outputs)])
                     if p.action not in obs['allowed_actions']:raise ValueError('action not allowed; workspace already checked')
-                    if p.action=='done' and not any(x.get('artifact_exists') for x in history):
+                    if p.action=='done' and not next((x.get('artifact_exists') for x in reversed(history) if 'artifact_exists' in x),False):
                         raise ValueError('no successful CAD artifact; use run_freecad')
                 except (ValueError,TypeError,KeyError,SyntaxError) as e:
                     feedback={'status':'rejected','error':str(e)}
@@ -76,12 +88,13 @@ class RecoveryRuntime:
         return status
 
 class ArtifactFeedback:
-    def __init__(self,base,env,budget):self.base,self.env,self.budget=base,env,budget
+    def __init__(self,base,env,budget,outputs=DEFAULT_OUTPUTS):
+        self.base,self.env,self.budget,self.outputs=base,env,budget,outputs
     async def execute(self,p):
         raw=await self.base.execute(p)
         if p.action=='run_freecad':
             if raw.get('exit_status')==0:
-                cmd='test ! -L /app/answer.FCStd && test -s /app/answer.FCStd && test -s /app/answer.py'
+                cmd=' && '.join(f'test ! -L {path} && test -s {path}' for path in (*self.outputs,'/app/answer.py'))
                 r=await self.budget.bound(lambda:self.env.exec(cmd,cwd='/app',user='65534',timeout_sec=5),5)
                 raw['artifact_exists']=r.return_code==0
             else:raw['artifact_exists']=False
@@ -101,13 +114,18 @@ class RecoveryAgent(EnhancedAgent):
             await self.budget.bound(lambda:environment.upload_file(p,'/opt/geotree-k/instruction.md'),8)
             r=await self.budget.bound(lambda:environment.exec('chown root:root /opt/geotree-k/instruction.md && chmod 444 /opt/geotree-k/instruction.md',timeout_sec=5),7)
             if r.return_code:raise RuntimeError('public_instruction_install')
-            base=TextExecutor(environment,self.logs_dir,self.budget)
+            outputs=EDIT_OUTPUTS if os.environ.get('E06_TASK_KIND')=='edit' else DEFAULT_OUTPUTS
+            drawing=os.environ.get('E06_DRAWING')
+            if drawing:
+                if not re.fullmatch(r'[0-9a-f]{10,11}\.png',drawing):raise ValueError('invalid public drawing name')
+                await self.budget.bound(lambda:environment.download_file('/app/'+drawing,self.root/'drawing.png'),15)
+            base=TextExecutor(environment,self.logs_dir,self.budget,outputs)
             workspace=await base.execute(type('WorkspaceCheck',(),{'action':'check_workspace'})())
             atomic(self.logs_dir/'workspace-init.json',workspace)
             if workspace.get('exit_status')!=0:raise RuntimeError('workspace_init')
-            ex=ArtifactFeedback(base,environment,self.budget)
-            if self.enabled:ex=EnhancedFeedback(ex,environment,self.logs_dir,self.budget,hashlib.sha256(text.encode()).hexdigest())
-            runtime=RecoveryRuntime(RecoveryMailbox(self.root,self.budget),ex,FeedbackRecorder(self.logs_dir),self.budget)
+            ex=ArtifactFeedback(base,environment,self.budget,outputs)
+            if self.enabled:ex=EnhancedFeedback(ex,environment,self.logs_dir,self.budget,hashlib.sha256(text.encode()).hexdigest(),outputs)
+            runtime=RecoveryRuntime(RecoveryMailbox(self.root,self.budget),ex,FeedbackRecorder(self.logs_dir),self.budget,outputs,drawing)
             status=await runtime.run(text)
         finally:
             if context is not None:

@@ -1,16 +1,395 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><title>GeoTree Studio</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0c121a;color:#e5eef7;font:14px system-ui}header{padding:16px 24px;border-bottom:1px solid #304254;font-size:22px;font-weight:700}small{color:#8eb4c6}.grid{display:grid;grid-template-columns:280px minmax(400px,1fr) 330px;min-height:80vh}aside,main{padding:16px;border-right:1px solid #293746}textarea,select,button{background:#162637;color:#eaf6ff;border:1px solid #3c5367;border-radius:7px;padding:9px;margin:4px 0}textarea{width:100%;min-height:140px;resize:vertical}button{cursor:pointer}button:hover{border-color:#62eadd}button.primary{background:#1b605d}h2{font-size:16px;color:#8ae6db}canvas{display:block;width:100%;height:52vh;background:radial-gradient(ellipse,#243a4b,#101926);border:1px solid #32475a;border-radius:10px;touch-action:none}pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}#bench{overflow-x:auto}.lab{margin:0;padding:18px 24px 24px;border-top:1px solid #293746}.lab h2{font-size:23px;margin:0 0 .45em}.lab nav{margin:9px 0 15px}.lab table{width:100%;text-align:left;white-space:nowrap}.lab td:last-child{min-width:190px;white-space:normal}.lab .rollups{color:#8ae6db;display:flex;flex-wrap:wrap;gap:16px;margin:14px 0}@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr)}aside,main{border-right:0;border-bottom:1px solid #293746}canvas{height:48vh}}#timeline,#evidence{max-height:29vh;overflow:auto}a{color:#8ae6db;margin-right:12px}footer{padding:14px 22px;border-top:1px solid #293746}#status{color:#76f0ca}table{border-collapse:collapse}td,th{padding:6px 14px;border-bottom:1px solid #334857}
-</style><header>GeoTree <small> / CAD AGENT STUDIO</small> <a href="#create30-lab" style="float:right;font-size:14px">离线 Benchmark ↓</a></header><div class="grid">
-<aside><h2>01 / 新建会话</h2><label>几何描述<textarea id="prompt" placeholder="输入新的中文 CAD 要求"></textarea></label><label>Provider<select id="provider"></select></label><div><button class="primary" id="run">运行</button> <button id="cancel">取消</button> <button id="clarify">澄清并继续</button></div><p id="status" role="status">等待输入</p><h2>会话历史</h2><div id="history"></div></aside>
-<main><h2>02 / FreeCAD 视口</h2><canvas id="view"></canvas><p id="frame">拖动旋转 · 滚轮缩放</p><button id="play">播放特征</button> <button id="replay">回放保存结果</button> <label>步骤 <select id="steps"></select></label><div id="downloads"></div><h2>真实运行时间线</h2><pre id="timeline"></pre></main>
-<aside><h2>03 / OCC 几何证据</h2><button id="inspect">检查合成件右三角</button> <button id="repair">运行 E05 限定修复</button> <button id="jobocc">查看当前 OCC 证据</button><div id="repairviews"></div><pre id="evidence">只读检查与受限修复使用自带合成件。</pre></aside></div><section id="create30-lab" class="lab"><h2>GeoTree · CAD Bench V3 Create-30</h2>
-<small>Passive Evidence-Gated · GPT-6.2 Sol / high · 2600 秒试次总预算，官方为 9000 秒 · 非官方排名</small>
-<nav><a href="/api/benchmark/export/geotree_create30_scores.csv">逐题 CSV</a><a href="/api/benchmark/export/geotree_create30_results.json">JSON</a><a href="/api/benchmark/export/geotree_create30_comparison.png">对比图</a><a href="/api/benchmark/export/geotree_create30_tasks.png">逐题图</a><a href="/api/benchmark/export/geotree_create30_efficiency.png">效率图</a><a href="/api/benchmark/export/benchmark-artifact-previews.png">实际工件预览</a></nav>
-<p id="create30-status" role="status">加载 Create-30 成绩</p><div class="rollups" id="create30-baselines"></div><div id="create30-table" style="overflow:auto;max-height:520px"></div></section><section id="benchmark-lab" class="lab"><h2>Historical Development · E06 Benchmark Lab</h2><small>CAD Bench V3 · DEVELOPMENT ONLY · B2 为被动验证 · 历史分数不计入均值</small><nav><a href="/api/benchmark/export/benchmark_results.csv">CSV</a><a href="/api/benchmark/export/benchmark_results.json">JSON</a><a href="/api/benchmark/export/benchmark_chart.svg">SVG</a><a href="/api/benchmark/export/benchmark_chart.png">PNG</a></nav><div id="bench"></div></section>
-<footer>About · <a href="https://openaccess.thecvf.com/content/ICCV2025/html/Mallis_CAD-Assistant_Tool-Augmented_VLLMs_as_Generic_CAD_Task_Solvers_ICCV_2025_paper.html">CAD-Assistant · ICCV 2025</a><a href="https://proceedings.mlr.press/v306/zheng26q.html">SPADA · ICML 2026</a><a href="https://arxiv.org/abs/2610.21755">DeciCAD · arXiv 预印本</a><a href="https://cadbench.ai/benchmark">CAD Bench V3</a></footer>
-<script>
-const $=id=>document.getElementById(id), req=async (p,d)=>{const r=await fetch(p,d===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error(await r.text());return r.json()};
-let id=localStorage.job||'', stamp='', geo, yaw=.55,pitch=.65,z=1,prev=null, playing;
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoTree · 天水碧构线</title><style>*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-padding:18px}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}header,main,footer{max-width:1530px;margin:auto;padding-inline:clamp(18px,4vw,68px)}header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}header b{font:700 24px/1 Georgia,serif}header small{margin-left:14px}nav,.buttons,.command{display:flex;align-items:end;gap:12px;flex-wrap:wrap}a{color:inherit;text-underline-offset:4px}main{padding-block:24px}main>*{min-width:0}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(29px,4.4vw,64px);line-height:1.12;letter-spacing:-.055em}h2{font-size:19px;margin-bottom:12px}h3{font-size:15px}button,select,textarea{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);padding:9px 12px;max-width:100%;border-radius:var(--r,0)}button,summary{cursor:pointer}button:hover:not(:disabled),a:hover{color:var(--acc)}button:disabled{opacity:.5}button:focus-visible,summary:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:3px}#run{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}label{display:grid;gap:6px;font-size:13px;font-weight:650;min-width:0}textarea{width:100%;resize:vertical;min-height:104px}.command{margin:12px 0}.command label{flex:1}.command select{width:100%;min-width:0}output,figcaption span,header small{font-size:13px;color:var(--muted)}figure{overflow:hidden}figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;flex-wrap:wrap}#stage{position:relative;background:var(--board)}#view{width:100%;height:var(--h,410px);display:block;touch-action:none}#stage[data-empty=true] canvas{touch-action:pan-y}#view-empty{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;padding:16px;text-align:center;color:var(--draw);background:var(--board)}#empty-symbol{width:min(86%,390px);height:auto;max-height:62%}#view-title{font-size:18px}#view-message{font-size:13px;max-width:39em}summary{font-weight:650;padding-block:10px}details,#results{border-top:1px solid var(--line)}#results{padding:16px}#steps,#history{display:grid;gap:5px;max-height:300px;overflow:auto}#steps button,#history button{text-align:left;overflow-wrap:anywhere}#steps span,#history span{display:block;font-size:12px}button[aria-current=true]{border-left:4px solid var(--acc)}.buttons,#downloads{margin-top:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}pre:empty{display:none}.archive nav{margin:10px 0}.table{overflow:auto}table{white-space:nowrap;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--line)}footer{padding-bottom:32px}.fixture{padding:8px;text-align:center;border:2px solid currentColor}
+header{height:62px}header nav{align-items:center}header button{padding:5px 11px;font-size:13px}header b{letter-spacing:-.06em}
+main{padding-block:20px}h1{font-size:clamp(24px,3.2vw,48px)}.mast,.caption{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mast{margin-bottom:12px}.caption{font:12px Consolas,monospace;letter-spacing:.08em}
+figure{border:1px solid var(--line);position:relative}figcaption{font:12px Consolas,system-ui;letter-spacing:.045em;border-bottom:1px solid var(--line);align-items:center}
+#stage{isolation:isolate}#view-empty{display:block;padding:0;text-align:left;background:var(--board)}#art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.art-note{position:absolute;left:16px;bottom:12px;font-size:12px;background:var(--board);color:var(--muted);padding:2px 6px}
+#view-title{position:absolute;top:12px;left:16px;font-size:14px}#view-message{position:absolute;right:12px;bottom:12px;font-size:12px;background:var(--board);max-width:48%;padding:2px 6px}
+#build{min-width:0}#status{overflow-wrap:anywhere}#results h2{font-size:16px}#job-actions{display:flex;gap:8px;flex-wrap:wrap}
+#stage[data-empty=false] #view{animation:reveal .48s ease-out}@keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.paused *, .paused *::after{animation-duration:0s!important;transition:none!important}@media(prefers-reduced-motion:reduce){*,*::after{animation-duration:0s!important;transition:none!important}}
+@media(max-width:700px){header,main,footer{padding-inline:12px}header{height:52px}header small{display:none}header nav{gap:8px;font-size:12px}.art-note{font-size:10px;left:6px}#view-message{font-size:10px}.command{gap:7px}.command label{min-width:110px}#view{height:280px}.caption{font-size:10px}}
+:root{--bg:#f7f4ea;--ink:#262b24;--muted:#625e53;--line:#bbb8a7;--surface:#fffcf3;--board:#F7F3EB;--acc:#a43828;--on:white;--draw:var(--ink);--h:clamp(320px,47vh,530px)}.atlas{display:grid;grid-template-columns:minmax(82px,11%) minmax(0,1fr);gap:24px}.atlas aside{border-right:1px solid var(--line);padding-right:10px}.atlas article{min-width:0}.atlas .mast h1{font-family:Georgia,SimSun,serif}.atlas figcaption{border-top:3px double var(--ink)}#compose{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;border-bottom:1px solid var(--ink);padding-block:15px}#compose form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr);gap:6px 20px}textarea{min-height:72px;background:transparent;border-width:0 0 1px}.command{margin:0;align-self:end}#steps{display:flex;gap:0}#steps button{border-top:3px solid var(--line)}#steps [aria-current=true]{border-top-color:var(--acc)}@media(max-width:700px){.atlas{display:block}.atlas aside{border:0}.atlas aside summary{padding:4px 0}#compose,#compose form{display:block}.command{margin-block:10px}} :root{--bg:#F7F3EB;--board:#F7F3EB;--ink:#193e46;--muted:#4d686b;--acc:#2a6875;--line:#b7cbca;--surface:#fffdf8;--aqua:#5BA5B2;--h:clamp(290px,41vh,440px);--family:"Times New Roman","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+body,header b,.atlas .mast h1,.caption,figcaption,pre,small,button,select,textarea{font-family:var(--family)}header{background:#5BA5B2;color:#102e34}header button{color:var(--ink)}header small{color:#123f47}.atlas{grid-template-columns:minmax(160px,16%) minmax(0,1fr)}.contents{display:grid;gap:2px;margin-bottom:28px}.contents a{padding:10px 8px;text-decoration:none;border-bottom:1px solid var(--line)}.atlas .mast h1,.chapter h2{font-weight:520;letter-spacing:-.045em}.mast{padding-block:8px 14px}.atlas figcaption{border-top:3px solid var(--aqua);background:#e4eeee}.process{display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#e2eeee;padding:9px 14px;font-size:13px;overflow-wrap:anywhere}.process strong{color:#245d67}#compose textarea{background:#fffdf8;border:1px solid var(--line);border-radius:4px;padding:10px}#run{background:#5BA5B2;color:#0c2b32;border-color:#4a929e}#status[data-state=error],#status[data-state=failed]{color:#973d32}#status[data-state=queued],#status[data-state=building]{color:#215a69}.chapter{max-width:1100px;margin:60px auto 0;padding:44px clamp(16px,5vw,76px);border-top:1px solid var(--line)}.chapter h2{font-size:clamp(30px,4vw,54px);margin-bottom:12px}.chapter .lead{font-size:clamp(18px,2.4vw,27px);margin-bottom:16px}.chapter p{max-width:76ch;line-height:1.9}.capabilities{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:32px}.capabilities h3{font-size:19px;border-top:3px solid var(--aqua);padding-top:14px}.capabilities p{margin-top:6px;color:var(--muted)}#catalog{background:#edf3ef}#score-list{columns:2;column-gap:32px}#score-list details{break-inside:avoid;border:0;padding:2px 4px}#score-list summary{display:flex;gap:8px;align-items:baseline;font-weight:400}#score-list summary i{flex:1;border-bottom:1px dotted #739399}#score-list summary b{font-variant-numeric:tabular-nums}#score-list details[open] summary{color:var(--acc)}#score-summary{margin:16px 0;color:var(--acc)}a:hover,button:hover:not(:disabled),summary:hover,textarea:hover,select:hover{outline:1px solid var(--aqua);outline-offset:1px}#usage p{margin-bottom:14px}
+@media(max-width:740px){.atlas{display:block}.contents{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}.contents a{font-size:13px;padding:4px}.chapter{margin-top:24px;padding:24px 8px}.capabilities{grid-template-columns:1fr;gap:12px}#score-list{columns:1}header nav{gap:5px}.atlas aside{padding:0}.mast{padding-block:6px}}
+ :root{--bg:#F7F3EB;--surface:white;--board:#F7F3EB;--ink:#193e46;--line:#bcc6c5;--muted:#526162;--acc:#286775;--family:"Times New Roman","Source Han Sans SC","Noto Sans SC","Microsoft YaHei UI",sans-serif}body{font-size:17px}header{background:#5BA5B2;color:white}header small{color:#163f47}header button{background:#f6f8f7}.atlas{grid-template-columns:minmax(195px,20%) minmax(0,1fr)}.atlas .mast{border-bottom:2px solid #293638}.process{background:#e2eeee}.atlas figcaption{background:#e4eeee;border-top-color:#5BA5B2}#run{background:#286775;color:white}button:disabled{opacity:.5}#catalog{background:#edf3ef}#library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}#library section{padding:12px;background:white;border-top:3px solid #5BA5B2}#library section>div{height:360px;overflow:auto}#library button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent}#library small{display:block;color:var(--muted)}dialog{width:min(720px,90vw);max-height:78vh;overflow:auto;color:var(--ink);border:1px solid var(--line);padding:26px}dialog::backdrop{background:#15262980}dialog form{float:right}#drawing{display:block;max-width:100%;margin:14px auto}#description{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}.monitor{border-block:1px solid var(--line);padding:12px 0}.monitor ol{height:130px;overflow:auto;font-size:14px;padding-left:22px}meter{display:block;width:min(320px,90%)}@media(max-width:760px){.atlas{display:flex;flex-direction:column}.atlas aside{order:2}.monitor ol{height:80px}#library{grid-template-columns:1fr}#library section>div{height:180px}}
+header{color:#10343d}#run{background:#5ba5b2;color:#102f36;border-color:#4d95a2}#library section>div{height:390px}#library button{font-size:14px;line-height:1.3;padding:4px 5px;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:4px}#library small{font:12px "Times New Roman",serif;white-space:nowrap;color:#49656a}.repair-images{display:flex;flex-wrap:wrap;gap:12px}.repair-images figure{flex:1 1 220px;margin:0;background:#f7f3eb}.repair-images img{width:100%;display:block}.tools{margin-top:18px}.tools summary{font-size:22px}footer{padding-bottom:34px}@media(max-width:760px){#library section>div{height:270px}#library button{min-height:36px}}.repair-guide{max-width:760px;background:#f7f3eb;margin:16px 0}.repair-guide svg{display:block;width:100%;height:auto}.repair-guide figcaption{line-height:1.5}#sketch-switch{font-size:13px;min-height:32px;padding:4px 10px;margin-right:auto}#library button{position:relative}.task-preview{display:none;width:100%;max-height:170px;object-fit:contain}#library button:has(.task-preview){flex-wrap:wrap}#library button:hover .task-preview,#library button:focus-visible .task-preview{display:block}#part-model{display:block;width:min(100%,460px);max-height:300px;object-fit:contain;margin:12px auto}</style><body data-edition="Engineering"><header><div><b>GeoTree</b><small>LINE ASSEMBLY</small></div><nav><button id="motion">暂停动态</button><a href="#compose">建模输入</a><a href="#catalog">零件题库</a></nav></header><main><div class="atlas"><aside><nav class="contents"><a href="#work">构线工作台</a><a href="#ability">建模能力</a><a href="#catalog">题目目录</a><a href="#usage">结果</a><a href="#geometry">几何检查与修复</a></nav><section class="monitor"><h3>执行监视器</h3><ol id="commands"><li>等待建模任务</li></ol></section><details id="session-list"><summary>会话历史</summary><div id="history"></div></details></aside><article id="work"><div class="mast"><h1>构线工作台</h1><span class="caption">FreeCAD</span></div><figure><figcaption><b>模型视口</b><button type="button" id="sketch-switch">重播构线动画</button><span id="frame">模型预览</span></figcaption><div id="stage" data-empty="true"><canvas id="view" aria-label="真实三维模型"></canvas><div id="view-empty"><canvas id="art" aria-hidden="true"></canvas><span class="art-note">支架线稿 · 工程示意</span><strong id="view-title"></strong><p id="view-message"></p></div></div></figure><div class="process"><strong>建模记录</strong><span id="live-event" aria-live="polite">提交后显示最新事件</span></div><section id="compose"><h2>建模要求</h2><form id="build"><label>零件描述<textarea id="prompt" required maxlength="6000" placeholder="例如：创建一块 40 × 30 × 8 mm 的底板，在中心开直径 10 mm 的通孔。"></textarea></label><div class="command"><label>模型提供方<select id="provider"></select></label><button id="run" disabled>生成模型 ↗</button></div><button type="button" id="regenerate" disabled>重新建模</button><output id="status" role="status">正在连接</output><div id="job-actions" hidden><button type="button" id="cancel" hidden>取消任务</button><button type="button" id="retry" hidden>重试生成</button><button type="button" id="clarify" hidden>提交补充描述</button></div></form></section><section id="results" hidden><h2>构建完成后的特征回放</h2><div id="steps"></div><div class="buttons"><button id="play">播放特征</button><button id="replay">回放保存结果</button></div><nav id="downloads"></nav></section> <details id="diagnosis" hidden><summary>会话诊断</summary><section id="timeline-group"><h3>运行时间线</h3><pre id="timeline"></pre></section><button id="jobocc">读取 OCC 证据</button></details></article></div><section id="ability" class="chapter"><h2>Agent 能做什么</h2><p class="lead">从尺寸和约束，建立可编辑的特征树。</p><div class="capabilities"><div><h3>描述与约束</h3><p>描述基准面、孔位、方向和单位。模型提供方生成 Python 脚本，依次创建草图和特征。</p></div><div><h3>FreeCAD 参数化建模</h3><p>FreeCAD 通过 OpenCASCADE 几何内核计算实体。第一次构建导出特征网格，第二次独立构建核对特征、体积与边界尺寸。</p></div><div><h3>追溯几何证据</h3><p>读取会话已归档的 OCC 证据，或对内置合成件运行角度检查及限定修复，比较修复前后的结果。</p></div></div></section>
+<section id="catalog" class="chapter"><h2>零件题库</h2><p>选择零件，查看尺寸要求、原文和已有运行记录。</p><div id="library">正在读取题目…</div><dialog id="spec"><form method="dialog"><button autofocus>关闭</button></form><h2 id="part-name"></h2><p id="part-meta"></p><button id="lang">English</button><img id="part-model" hidden alt=""><img id="drawing" hidden alt="题目原始工程图"><div id="description"></div><details><summary>原题参数</summary><pre id="parameters"></pre></details></dialog></section><section id="usage" class="chapter"><h2>结果</h2><p class="lead">检查工件，再交付模型。</p><p>生成成功后，在工作台选择特征，拖动观察模型，滚轮缩放。下载 FCStd 继续编辑，下载 STL 使用最终网格，或保存 Python 脚本及事件日志以便复查。</p><p>打开会话历史可恢复生成记录。任务结束后选择真实提供方，点击「重新建模」，会按原始要求创建新版本，并保留此前结果。</p><a href="#work">返回工作台 ↑</a></section></main><footer><details class="tools" id="geometry" open><summary>几何检查与修复</summary><div class="repair-images">
+<figure><img src="/repair/before.png" alt="修复前的 FreeCAD 工件"><figcaption>修复前 · 66.048°</figcaption></figure>
+<figure><img src="/repair/after.png" alt="修复后的 FreeCAD 工件"><figcaption>修复后 · 90.000°</figcaption></figure>
+</div><div id="evidence" aria-live="polite"></div></details></footer><script>(()=>{
+const canvas=document.querySelector('#art'),ctx=canvas.getContext('2d'), host=canvas.parentElement;
+const toggle=document.querySelector('#motion'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const pointer={x:480,y:180},clamp=v=>Math.max(0,Math.min(1,v));
+let compact=false,t=0,start=-Infinity,elapsed=Infinity,last=0,paused=reduce.matches,frame=0;
+function line(poly){ctx.beginPath();poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();}
+function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+function point(poly,p){const n=(poly.length-1)*clamp(p),i=Math.min(Math.floor(n),poly.length-2),v=n-i;return poly[i].map((a,j)=>a+(poly[i+1][j]-a)*v);}
+function trace(poly,p){if(p>0)line([...poly.slice(0,1+Math.floor(p*(poly.length-1))),point(poly,p)]);}
+const paper='#F7F3EB', ink='#193f47', red='#387e8b';
+const project=([x,y,z])=>[475+x*.95-y*.83,234+x*.34+y*.39-z*1.02];
+const rect=(x,y,w,d,z)=>[[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z],[x,y,z]];
+const plate=rect(-125,-65,250,130,0), top=rect(-125,-65,250,130,15);
+const lug=(y)=>[[-66,y,15],[-66,y,69],...Array.from({length:41},(_,i)=>{const a=Math.PI-i*Math.PI/40;return [60*Math.cos(a),y,72+60*Math.sin(a)];}),[60,y,15],[-66,y,15]];
+const bore=(y)=>Array.from({length:81},(_,i)=>[29*Math.cos(i*Math.PI/40),y,76+29*Math.sin(i*Math.PI/40)]);
+const holes=[];
+for(const x of [-97,97])for(const y of [-44,44])holes.push(Array.from({length:61},(_,i)=>[x+8*Math.cos(i*Math.PI/30),y+8*Math.sin(i*Math.PI/30),15]));
+const shapes=[plate,top,...top.slice(0,4).map((v,i)=>[v,plate[i]]),...holes,lug(-14),lug(10),bore(10),bore(-14),...[-66,60].map(x=>[[x,-14,69],[x,10,69]])].map(poly=>poly.map(project));
+function sketch(t,k){
+ ctx.fillStyle=paper;ctx.fillRect(0,0,960,360);
+ ctx.save();const zoom=compact?1.13:1.34;ctx.translate(478,168);ctx.scale(zoom,zoom);ctx.translate(-478,-186);
+ const shift=k*35;
+ ctx.lineWidth=.7;ctx.strokeStyle='#bfd4d4';
+ for(let i=16;i<960;i+=20)line([[i,0],[i,i%40===16?8:4]]);
+ for(let i=16;i<360;i+=20)line([[0,i],[6,i]]);
+ for(const [x,y] of [[242,65],[710,65],[242,291],[710,291]]){
+  ctx.strokeStyle=red;line([[x-7,y],[x+7,y]]);line([[x,y-7],[x,y+7]]);
+ }
+ ctx.save();ctx.strokeStyle='#5BA5B2';ctx.globalAlpha=.38+.12*Math.sin(t);
+ for(const [x,y] of [[310,102],[608,238]]){ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();line([[x-10,y],[x+10,y]]);}
+ ctx.restore();
+ const guides=[[[140+shift,272],[766-shift,74]],[[190+shift,82],[770-shift,302]],[[475,38],[475,319]]];
+ ctx.setLineDash([6,6]);ctx.strokeStyle='#91aeb0';for(const g of guides)trace(g,clamp((t-.18)*1.7));ctx.setLineDash([]);
+ for(const [i,poly] of shapes.entries()){
+  const p=clamp((t-.32-i*.035)*1.55),near=poly.some(([x,y])=>Math.hypot(pointer.x-x,pointer.y-y)<44);
+  ctx.strokeStyle=near?red:ink;ctx.lineWidth=near?2.3:1.6;
+  trace(poly,p);
+  if(t>1 && i%3===0 && (!compact||i%2===0)){const dot=point(poly,(t*.13+i*.191)%1);ctx.fillStyle=red;circle(...dot,2.4);}
+ }
+ ctx.globalAlpha=clamp(t-1.1);
+ ctx.strokeStyle=red;ctx.lineWidth=1;
+ line([[327,247],[291,272],[526,322],[558,304]]);line([[289,265],[295,279]]);line([[523,316],[530,328]]);
+ ctx.fillStyle=red;ctx.font='15px Times New Roman';ctx.fillText('250 mm',380,302);
+ ctx.strokeStyle='#578991';line([[490,145],[580,94],[649,94]]);ctx.fillStyle=ink;ctx.fillText('Ø 58',606,86);
+ ctx.globalAlpha=(.5+.3*Math.sin(t*1.3))*clamp(t-1.2);ctx.strokeStyle=red;
+ for(let i=0;i<8;i++)line([[555+i*3,225+i],[565+i*3,220+i]]);
+ ctx.globalAlpha=1;ctx.restore();
+ if(!compact && t>1.3){
+  ctx.save();ctx.translate(785,210);ctx.strokeStyle='#918b77';ctx.lineWidth=.85;
+  ctx.strokeRect(-45,-45,90,90);ctx.strokeStyle=ink;
+  line([[-33,22],[-33,-9],[-14,-9],[-14,5],[14,5],[14,-9],[33,-9],[33,22],[-33,22]]);
+  ctx.strokeStyle=red;ctx.globalAlpha=.6+.3*Math.sin(t*1.3);
+  for(let j=-30;j<25;j+=5)line([[j,20],[j+7,11]]);
+  ctx.fillStyle=ink;ctx.globalAlpha=1;ctx.font='12px Times New Roman';ctx.fillText('A—A',-10,-23);ctx.restore();
+ }
+}
+
+function draw(now){
+ frame=0;
+ if(!paused)t+=last?Math.min((now-last)/1000,.09):0;
+ last=now;elapsed=t-start;compact=innerWidth<720;
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,1.6);
+ if(!w||!h)return;
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);}
+ ctx.setTransform(d,0,0,d,0,0);
+ const scale=Math.min(w/(compact?590:960),h/360);
+ ctx.fillStyle=getComputedStyle(host).backgroundColor;ctx.fillRect(0,0,w,h);
+ ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(-480,-180);
+ sketch(paused?Math.max(t,3):t,clamp(elapsed)*Number.isFinite(elapsed));
+ if(!paused&&!document.hidden&&!host.hidden)frame=requestAnimationFrame(draw);
+}
+function wake(){if(!frame){last=0;frame=requestAnimationFrame(draw);}}
+function setPause(value){paused=value;toggle.textContent=paused?'继续动态':'暂停动态';toggle.setAttribute('aria-pressed',String(paused));document.body.classList.toggle('paused',paused);wake();}
+const switcher=document.querySelector('#sketch-switch');
+switcher.onclick=()=>{
+ if(typeof geo!=='undefined' && geo && !host.hidden){host.hidden=true;switcher.textContent='查看构线动画';return;}
+ host.hidden=false;t=0;start=-Infinity;setPause(false);switcher.textContent=typeof geo!=='undefined' && geo?'返回当前模型':'重播构线动画';wake();
+};
+toggle.onclick=()=>setPause(!paused);reduce.onchange=()=>setPause(reduce.matches);
+canvas.onpointermove=e=>{const r=canvas.getBoundingClientRect(),s=Math.min(r.width/(compact?590:960),r.height/360);pointer.x=(e.clientX-r.left-r.width/2)/s+480;pointer.y=(e.clientY-r.top-r.height/2)/s+180;};
+function launch(){start=t;wake();}
+document.querySelector('#build').addEventListener('submit',launch);
+for(const id of ['retry','clarify'])document.getElementById(id).addEventListener('click',launch);
+new ResizeObserver(wake).observe(canvas);new MutationObserver(wake).observe(host,{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',wake);setPause(paused);
+})();
+</script><script>
+const $ = id => document.getElementById(id);
+const boardColor = [.969,.953,.922];
+
+let id = localStorage.getItem('geotree.session') || localStorage.getItem('job') || '', geo, yaw=.55, pitch=.65, z=1, prev=null;
+let session, selected=-1, loadedSha, features, reading=false, sending=false, playing=0, meshRequest=0, sessionGeneration=0;
+const labels = {queued:'排队中',model:'正在生成方案',building:'正在构建 CAD',replaying:'正在独立验证',done:'已完成',failed:'生成失败',cancelled:'已取消',needs_clarification:'等待澄清'};
+const active = state => ['queued','model','building','replaying'].includes(state);
+const jobPath = (suffix='') => '/api/jobs/'+id+suffix;
+async function req(path, body) {
+  const response = await fetch(path, body === undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw Object.assign(Error(typeof error.detail === 'string' ? error.detail : '请求失败 · HTTP '+response.status), {status:response.status});
+  }
+  return response.json();
+}
+function status(state, message, title=labels[state] || '操作失败', hint='') {
+  if ($('status').textContent !== message) $('status').textContent = message;
+  $('status').dataset.state=state;
+  $('view-title').textContent=title;
+  $('view-message').textContent=hint;
+  if($('lamp-label')) $('lamp-label').textContent=labels[state] || (state==='idle'?'待机':title);
+}
+function controls() {
+  const state=session?.status;
+  $('regenerate').disabled=sending || !['done','failed','cancelled'].includes(state) || !$('provider').value || $('provider').value==='Mock';
+  $('run').disabled=sending || active(state) || !$('provider').value;
+  $('cancel').hidden=!active(state);
+  $('retry').hidden=!['failed','cancelled'].includes(state);
+  $('retry').disabled=sending || !$('provider').value;
+  $('clarify').hidden=!(state==='failed' && session.provider==='Codex' && (session.attempt??1)===1 && !session.features);
+  $('clarify').disabled=sending;
+  $('cancel').disabled=sending;
+  $('job-actions').hidden=$('retry').hidden && $('clarify').hidden && $('cancel').hidden;
+  $('timeline-group').hidden=!session;
+  $('jobocc').hidden=!session?.features;
+  document.body.dataset.phase = !session ? 'brief' : features ? 'review' : active(state) ? 'working' : 'finished';
+  $('diagnosis').hidden=!session;
+  if(session && $('session-meta')) $('session-meta').textContent=session.id?.slice(0,8) || '读取中';
+}
+function featureControls() {
+  $('results').hidden=!features?.steps.length;
+  $('steps').replaceChildren(...(features?.steps || []).map((feature,index)=>{
+    const button=document.createElement('button'), meta=document.createElement('span');
+    button.textContent=feature.name;
+    meta.textContent=feature.type+' · '+Number(feature.volume).toFixed(2)+' '+feature.unit;
+    button.append(meta);
+    button.setAttribute('aria-current', String(index===selected));
+    button.onclick=()=>{stopPlayback(); selectStep(index);};
+    return button;
+  }));
+}
+async function selectStep(index) {
+  const feature=features?.steps[index];
+  if (!feature) return;
+  const request=++meshRequest;
+  try {
+    const mesh=await req(jobPath('/file/'+feature.mesh));
+    if (request!==meshRequest) return;
+    geo=mesh;
+    if(selected!==-1 && selected!==index){$('stage').classList.remove('flash');void $('stage').offsetWidth;$('stage').classList.add('flash');}
+    selected=index;
+    [...$('steps').children].forEach((button,i)=>button.setAttribute('aria-current', String(i===index)));
+    $('frame').textContent=feature.name+' · '+feature.type+' · 拖动旋转 / 滚轮缩放';
+    paint();
+    return true;
+  } catch(error) {
+    if(request===meshRequest) {
+      $('frame').textContent='网格读取失败 · '+error.message;
+      status('error',$('frame').textContent,'无法读取网格','可重新选择特征以重试。');
+    }
+    return false;
+  }
+}
+let playbackGeneration=0;
+function stopPlayback() { clearTimeout(playing); playing=0; ++playbackGeneration; }
+function playSteps() {
+  stopPlayback();
+  const current=features, generation=playbackGeneration;
+  async function next(index) {
+    if (current!==features || generation!==playbackGeneration || index>=current.steps.length) return;
+    if (await selectStep(index) && current===features && generation===playbackGeneration) playing=setTimeout(()=>next(index+1),1000);
+  }
+  if (current?.steps.length) next(0);
+}
+$('play').onclick=playSteps;
+$('replay').onclick=async()=>{
+  if(!features || reading) return;
+  const current=id;
+  await refresh();
+  if(id===current) playSteps();
+};
+function show(job, fill=true) {
+  stopPlayback();
+  ++meshRequest;
+  ++sessionGeneration;
+  $('live-event').textContent=job?'正在读取建模记录':'提交后显示最新事件';
+  id=job;
+  localStorage.setItem('geotree.session',id);
+  session=job ? {status:'queued'} : undefined;
+  geo=features=loadedSha=undefined;
+  selected=-1;
+  $('downloads').replaceChildren();
+  $('timeline').textContent='';
+  $('frame').textContent='模型预览';
+  featureControls();
+  if(job) status('queued','正在读取会话','正在读取会话','正在获取状态与建模记录。');
+  else status('idle','等待输入','等待生成模型','提交零件描述后，可在这里旋转和缩放模型。');
+  controls();
+  paint();
+  refresh(fill);
+}
+async function refresh(fill=false) {
+  if(!id || (reading && !fill)) return;
+  const generation=sessionGeneration;
+  reading=true;
+  try {
+    const data=await req(jobPath());
+    if(generation!==sessionGeneration) return;
+    session=data;
+    const commands=await req(jobPath('/commands'));
+    if(generation!==sessionGeneration)return;
+    const lines=new Map();
+    for(const item of commands)lines.set(item.line,item.label+' · '+item.state);
+    const values=Array.from(lines.values());
+    if(!values.length)values.push(labels[data.status]||data.status);
+    const signature=JSON.stringify(values);
+    if($('commands').dataset.value!==signature){
+      $('commands').dataset.value=signature;
+      $('commands').replaceChildren(...values.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
+      $('commands').scrollTop=$('commands').scrollHeight;
+    }
+    const event=data.events?.at(-1);
+    $('live-event').textContent=event ? new Date(event.time*1000).toLocaleTimeString()+' · '+(labels[data.status] || data.status)+' / '+event.event : '等待后端事件';
+    if(fill) {
+      $('prompt').value=data.prompt;
+      if ([...$('provider').options].some(option=>option.value===data.provider && !option.disabled)) $('provider').value=data.provider;
+    }
+    const state=data.status, label=labels[state] || state;
+    const hint=data.error || (data.mode==='MOCK' ? 'Mock 仅验证任务流程，未生成 CAD。' : active(state) ? '保留此页面或稍后从会话历史查看。' : '可检查建模记录，或使用当前描述生成新会话。');
+    if(!sending) status(state,label+(data.error?' · '+data.error:'')+(data.replay?' · '+data.replay:''),data.mode==='MOCK'&&state==='done'?'Mock 流程已完成':label,hint);
+    $('timeline').textContent=(data.events||[]).map(e=>new Date(e.time*1000).toLocaleTimeString()+'  '+e.event).join(String.fromCharCode(10));
+    if(data.features?.steps.length && loadedSha !== (data.sha || data.features.artifact_sha256 || data.id)) {
+      features=data.features;
+      loadedSha=data.sha || features.artifact_sha256 || data.id;
+      featureControls();
+      const last=features.steps.at(-1);
+      $('downloads').replaceChildren(...['answer.FCStd',last.stl,'answer.py','events.jsonl'].filter(Boolean).map(file=>{
+        const link=document.createElement('a');
+        link.href=jobPath('/file/'+encodeURIComponent(file));
+        link.textContent=file;
+        return link;
+      }));
+      await selectStep(features.steps.length-1);
+    }
+    controls();
+  } catch(error) {
+    if(generation!==sessionGeneration) return;
+    if(error.status===404){show('',false);return;}
+    status('error',error.message,'会话暂不可用','Studio 会继续尝试读取会话。');
+  } finally {if(generation===sessionGeneration) reading=false;}
+}
+async function history() {
+  try {
+    const jobs=await req('/api/jobs');
+    const signature=JSON.stringify(jobs.map(j=>[j.id,j.status,j.prompt]));
+    if($('history').dataset.signature===signature) return;
+    $('history').dataset.signature=signature;
+    $('history').replaceChildren(...(jobs.length?jobs.map(job=>{
+      const button=document.createElement('button'), meta=document.createElement('span');
+      button.textContent=job.prompt.slice(0,90);
+      meta.textContent=(labels[job.status]||job.status)+' · '+job.id.slice(0,8);
+      button.append(meta);
+      button.onclick=()=>show(job.id);
+      return button;
+    }):['暂无会话']));
+  } catch {delete $('history').dataset.signature;$('history').textContent='暂时无法读取历史';}
+}
+async function submit(clarification=false) {
+  if(sending || !$('build').reportValidity()) return;
+  const prompt=$('prompt').value.trim();
+  if(!prompt) { $('prompt').focus(); status('error','请输入零件描述','缺少零件描述','请填写形状、尺寸和单位。');return; }
+  sending=true;
+  controls();
+  const current=sessionGeneration;
+  status('queued','正在提交任务','正在提交任务','请稍候。');
+  try {
+    const job=await req(clarification?jobPath('/clarify'):'/api/jobs',{prompt,provider:clarification?'Codex':$('provider').value});
+    if(current===sessionGeneration) show(job.id,true);
+    history();
+  } catch(error) {
+    if(current===sessionGeneration) status('error',error.message,'提交失败','检查任务状态和输入后可再试。');
+  } finally {sending=false;controls();}
+}
+$('build').onsubmit=event=>{event.preventDefault();submit();};
+$('retry').onclick=()=>submit();
+$('clarify').onclick=()=>submit(true);
+$('cancel').onclick=async()=>{
+  const generation=sessionGeneration;
+  sending=true;controls();
+  try{await req(jobPath('/cancel'),{}); history();}
+  catch(error){if(generation===sessionGeneration) status('error',error.message,'取消失败');}
+  finally{sending=false;controls();refresh();}
+};
+$('provider').onchange=controls;
+async function evidence(path, body) {
+  $('evidence').textContent='正在读取几何证据';
+  $('jobocc').disabled=true;
+  try {
+    const data=await req(path,body);
+    const measures=[['目标角度',data.expected],['实测角度',data.measured]];
+    $('evidence').replaceChildren();
+    const heading=document.createElement('h3');heading.textContent='检查结果 · '+(data.status||'已读取');$('evidence').append(heading);
+    for(const [label,value] of measures){
+      const row=document.createElement('p');row.textContent=label+'　'+(Number.isFinite(value)?value.toFixed(3)+'°':'暂无测量');
+      if(Number.isFinite(value)){const meter=document.createElement('meter');meter.min=0;meter.max=180;meter.value=value;row.append(meter);}
+      $('evidence').append(row);
+    }
+    if(Number.isFinite(data.expected)&&Number.isFinite(data.measured)){
+      const row=document.createElement('p');row.textContent='角度偏差　'+(data.measured-data.expected).toFixed(3)+'°';$('evidence').append(row);
+    }
+  } catch(error){$('evidence').textContent=error.message;}
+  finally{$('jobocc').disabled=false;}
+}
+$('jobocc').onclick=()=>id && evidence(jobPath('/occ'));
+async function loadProviders() {
+  try {
+    const providers=await req('/api/providers');
+    for(const [key,value] of Object.entries(providers)) {
+      const label=value==='NOT_CONFIGURED'?'需在本机配置 API 密钥':value;
+      const option=new Option(key+' · '+label,key);
+      option.disabled=value==='NOT_CONFIGURED';
+      $('provider').add(option);
+    }
+    controls();
+    show(id,Boolean(id));
+  }catch(error){status('error',error.message,'无法连接 Studio','确认服务已启动后刷新页面。');}
+}
+$('regenerate').onclick=async()=>{
+  if($('regenerate').disabled)return;
+  sending=true;controls();
+  try{const next=await req(jobPath('/reset'),{prompt:'',provider:$('provider').value});show(next.id,true);history();}
+  catch(error){status('error',error.message,'重新建模失败');}
+  finally{sending=false;controls();}
+};
+req('/api/library').then(tasks=>{
+  const groups=['参数化创建','建模与修改','工程图重建'];
+  $('library').replaceChildren();
+  for(const group of groups){
+    const rows=tasks.filter(t=>t.group===group),column=document.createElement('section'),heading=document.createElement('h3'),list=document.createElement('div');
+    heading.textContent=group+' / '+rows.length;column.append(heading,list);
+    for(const t of rows){
+      const button=document.createElement('button'),idLabel=document.createElement('small');
+      button.textContent=t.name;idLabel.textContent=t.id;button.append(idLabel);if(t.modelPreview){
+        const preview=new Image();preview.className='task-preview';preview.alt='';
+        preview.addEventListener('error',()=>preview.remove(),{once:true});
+        preview.src='/api/library/'+t.id+'/model-preview';button.append(preview);
+      }
+      button.onclick=()=>{
+        const model=$('part-model');model.hidden=!t.modelPreview;
+        if(t.modelPreview){model.src='/api/library/'+t.id+'/model-preview';model.alt=t.name+'的模型';}
+        $('part-name').textContent=t.name;
+        const previewStatus=t.group==='参数化创建'&&!t.modelPreview?' · 暂无模型预览':'';
+        const rerunStatus=Number.isFinite(t.rerunReward)?' · 复跑评分 '+t.rerunReward.toFixed(6):'';
+        $('part-meta').textContent=t.id+' · '+t.status+previewStatus+rerunStatus;
+        $('parameters').textContent=t.params||'尺寸与位置见完整题目或工程图';
+        let english=false;
+        const render=()=>{
+          const en=t.en.replace(/\*\*|\x60/g,'').replace(/^#{1,6} +/gm,'')
+            .replace(/^[-*]\s+/gm,'').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/^[-*][ \t]+/gm,'');
+          $('description').textContent=english?en:(t.zhOverview||t.zh);
+          $('lang').textContent=english?(t.zhOverview?'中文摘要':'中文'):'English';
+        };
+        $('lang').onclick=()=>{english=!english;render();};render();
+        $('drawing').hidden=!t.image;if(t.image)$('drawing').src='/api/library/'+t.id+'/drawing';
+        $('spec').showModal();$('spec').scrollTop=0;
+      };list.append(button);
+    }$('library').append(column);
+  }
+}).catch(()=>{$('library').textContent='题库读取失败，请刷新重试。'});
+loadProviders();
+history();
+setInterval(refresh,1800);
+setInterval(history,8000);
+
 const gl=$('view').getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
 let program,buffer;
 if(gl){
@@ -19,7 +398,7 @@ if(gl){
  buffer=gl.createBuffer();
 }
 function paintGL(c,w,h){
- gl.viewport(0,0,w,h);gl.clearColor(.055,.085,.12,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!geo)return;
+ gl.viewport(0,0,w,h);gl.clearColor(...boardColor,1);gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!geo)return;
  let lo=[Infinity,Infinity,Infinity],hi=lo.map(()=>-Infinity);
  for(const v of geo.v)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],v[i]);hi[i]=Math.max(hi[i],v[i])}
  const ext=Math.max(...lo.map((v,k)=>hi[k]-v),1),u0=Math.min(w,h)*.67*z/ext,p0=lo.map((v,k)=>(v+hi[k])/2);
@@ -29,41 +408,13 @@ function paintGL(c,w,h){
     const [a,b,c]=f.map(k=>vv[k]);let x=b.map((v,j)=>v-a[j]),y=c.map((v,j)=>v-a[j]);
     const n=[x[1]*y[2]-x[2]*y[1], x[2]*y[0]-x[0]*y[2], x[0]*y[1]-x[1]*y[0]];
     const t=.55+.45*Math.abs((n[0]*.22+n[1]*.37+n[2]*.90)/(Math.hypot(...n)||1));
-    for(const v of [a,b,c])for(const val of [...v,.22*t,.83*t,.78*t])buf[i++]=val;
+    for(const v of [a,b,c])for(const val of [...v,.41*t,.70*t,.75*t])buf[i++]=val;
  }
  gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STREAM_DRAW);
  for(const [name,offset] of [['pos',0],['color',12]]){const loc=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,24,offset)}
  gl.drawArrays(gl.TRIANGLES,0,buf.length/6)
 }
-function paint(){const c=$('view'),w=c.clientWidth,h=c.clientHeight;c.width=w;c.height=h;if(gl){paintGL(c,w,h);return}const ctx=c.getContext('2d');if(!geo){ctx.fillStyle='#83a7bd';ctx.fillText('等待真实 FreeCAD 特征',24,32);return}const vv=geo.v,b=[0,1,2].map(k=>{let lo=Math.min(...vv.map(v=>v[k])),hi=Math.max(...vv.map(v=>v[k]));return [(lo+hi)/2,hi-lo]});const scale=Math.min(w,h)*.65*z/Math.max(...b.map(q=>q[1]),1);const p=vv.map(v=>{let [x,y,q]=v.map((s,i)=>s-b[i][0]);let a=x*Math.cos(yaw)-y*Math.sin(yaw),u=x*Math.sin(yaw)+y*Math.cos(yaw);return [w/2+a*scale,h/2-(u*Math.sin(pitch)+q*Math.cos(pitch))*scale,u*Math.cos(pitch)-q*Math.sin(pitch)]});geo.f.map(t=>t.map(k=>p[k])).sort((a,b)=>b.reduce((s,v)=>s+v[2],0)-a.reduce((s,v)=>s+v[2],0)).forEach(t=>{let a=t[0],b=t[1],c=t[2],nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const sh=Math.min(40,Math.abs(nz)*.016);ctx.fillStyle='rgb('+Math.round(27+sh)+','+Math.round(130+sh)+','+Math.round(145+sh)+')';ctx.beginPath();t.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fill()})}
-$('view').onpointerdown=e=>{prev=[e.clientX,e.clientY];e.target.setPointerCapture(e.pointerId)};$('view').onpointerup=()=>prev=null;$('view').onpointermove=e=>{if(prev){yaw+=(e.clientX-prev[0])*.012;pitch+=(e.clientY-prev[1])*.012;prev=[e.clientX,e.clientY];paint()}};$('view').onwheel=e=>{e.preventDefault();z=Math.max(.3,Math.min(4,z*Math.exp(-e.deltaY*.001)));paint()};window.onresize=paint;
-let features;let replayMode=false;let fillOnce=false;
-async function step(){const f=features?.steps[+$('steps').value];if(!f)return;geo=await req('/api/jobs/'+id+'/file/'+f.mesh);$('frame').textContent=features.mode+' · '+f.name+' · '+f.type+' · '+f.volume.toFixed(2)+' '+f.unit;paint()}
-$('replay').onclick=()=>{if(features){replayMode=true;refresh();$('play').click()}};
-$('steps').onchange=step;$('play').onclick=()=>{clearInterval(playing);if(!features)return;let i=0;const tick=()=>{$('steps').value=i++;step();if(i>=features.steps.length)clearInterval(playing)};tick();if(features.steps.length>1)playing=setInterval(tick,1100)};
-function show(i){fillOnce=true;replayMode=false;id=i;localStorage.job=i;stamp='';features=null;geo=null;$('frame').textContent='拖动旋转 · 滚轮缩放';$('steps').replaceChildren();$('downloads').replaceChildren();paint();refresh()}
-async function refresh(){if(!id)return;try{const s=await req('/api/jobs/'+id);if(fillOnce){$('prompt').value=s.prompt;fillOnce=false} $('status').textContent=(replayMode?'REPLAY · source '+s.id.slice(0,8):s.mode)+' · '+s.status+(s.error?' · '+s.error:'')+(s.replay?' · '+s.replay:'');$('timeline').textContent=s.events.map(e=>new Date(e.time*1000).toLocaleTimeString()+'  '+e.event+(e.data.model?' · '+e.data.model:'')).join('\n');if(s.features&&stamp!==s.sha){stamp=s.sha;features=s.features;$('steps').replaceChildren(...features.steps.map((f,i)=>new Option(f.name,i)));$('steps').value=features.steps.length-1;await step();$('downloads').replaceChildren(...['answer.py','answer.FCStd',features.steps.at(-1).stl,'events.jsonl'].map(f=>{let a=document.createElement('a');a.href='/api/jobs/'+id+'/file/'+f;a.textContent=f;return a}))}}catch(e){$('status').textContent=e.message}}
-async function hist(){const j=await req('/api/jobs');$('history').replaceChildren(...j.map(s=>{let b=document.createElement('button');b.textContent=s.id.slice(0,7)+' '+s.status+' '+s.prompt.slice(0,18);b.onclick=()=>show(s.id);return b}))}
-$('run').onclick=async()=>{try{const x=await req('/api/jobs',{prompt:$('prompt').value,provider:$('provider').value});show(x.id);hist()}catch(e){$('status').textContent=e.message}};$('cancel').onclick=()=>id&&req('/api/jobs/'+id+'/cancel',{}).then(refresh);
-$('inspect').onclick=async()=>{$('evidence').textContent='真实 FreeCAD Worker 执行中';try{let e=await req('/api/demo/inspect',{});let summary=e.measured==null?'未获得唯一测量':`${e.measured.toFixed(3)}° / 目标 ${e.expected}° ± ${e.tolerance_deg}°`;$('evidence').textContent=`E05 合成件 · 与当前会话独立
-${e.status} · ${summary}
-${e.unique_mapping?'两板皮对应唯一':'对应关系未确认'}
-CAD SHA256: ${e.artifact_sha256??'—'}
-公开来源 SHA256: ${e.public_sha256??'—'}
+function paint(){$('view-empty').hidden=Boolean(geo);$('sketch-switch').textContent=geo?'查看构线动画':'重播构线动画';$('stage').dataset.empty=String(!geo);const c=$('view'),w=c.clientWidth,h=c.clientHeight;c.width=w;c.height=h;if(gl){paintGL(c,w,h);return}const ctx=c.getContext('2d');if(!geo)return;const vv=geo.v,b=[0,1,2].map(k=>{let lo=Math.min(...vv.map(v=>v[k])),hi=Math.max(...vv.map(v=>v[k]));return [(lo+hi)/2,hi-lo]});const scale=Math.min(w,h)*.65*z/Math.max(...b.map(q=>q[1]),1);const p=vv.map(v=>{let [x,y,q]=v.map((s,i)=>s-b[i][0]);let a=x*Math.cos(yaw)-y*Math.sin(yaw),u=x*Math.sin(yaw)+y*Math.cos(yaw);return [w/2+a*scale,h/2-(u*Math.sin(pitch)+q*Math.cos(pitch))*scale,u*Math.cos(pitch)-q*Math.sin(pitch)]});geo.f.map(t=>t.map(k=>p[k])).sort((a,b)=>b.reduce((s,v)=>s+v[2],0)-a.reduce((s,v)=>s+v[2],0)).forEach(t=>{let a=t[0],b=t[1],c=t[2],nz=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);const sh=Math.min(40,Math.abs(nz)*.016);ctx.fillStyle='rgb('+Math.round(167+sh)+','+Math.round(116+sh)+','+Math.round(75+sh)+')';ctx.beginPath();t.forEach((v,i)=>i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]));ctx.closePath();ctx.fill()})}
+$('view').onpointerdown=e=>{if(!geo)return;prev=[e.clientX,e.clientY];e.target.setPointerCapture(e.pointerId)};$('view').onpointerup=$('view').onpointercancel=()=>prev=null;$('view').onpointermove=e=>{if(prev){yaw+=(e.clientX-prev[0])*.012;pitch+=(e.clientY-prev[1])*.012;prev=[e.clientX,e.clientY];paint()}};$('view').onwheel=e=>{if(!geo)return;e.preventDefault();z=Math.max(.3,Math.min(4,z*Math.exp(-e.deltaY*.001)));paint()};new ResizeObserver(paint).observe($("stage"));
 
-`+JSON.stringify(e,null,2)}catch(e){$('evidence').textContent=e.message}};
-$('clarify').onclick=async()=>{try{await req('/api/jobs/'+id+'/clarify',{prompt:$('prompt').value,provider:'Codex'});refresh()}catch(e){$('status').textContent=e.message}};
-$('jobocc').onclick=async()=>{if(!id)return;try{let e=await req('/api/jobs/'+id+'/occ');$('evidence').textContent=JSON.stringify(e,null,2)}catch(e){$('evidence').textContent=e.message}};
-$('repair').onclick=async()=>{$('evidence').textContent='真实 E05 副本修复中';try{let e=await req('/api/demo/repair',{});$('repairviews').replaceChildren(...Object.entries(e.previews||{}).map(([k,v])=>{let b=document.createElement('button');b.textContent=k==='before'?'修复前 CAD':'修复后 CAD';b.onclick=async()=>{geo=await req(v.url);$('frame').textContent='E05 SYNTHETIC · '+k+' · '+v.volume.toFixed(2)+' mm³';paint()};return b}));$('evidence').textContent=JSON.stringify({scope:e.scope,status:e.status,before:e.geometry?.before?.measured,after:e.geometry?.after?.measured,outside_mm3:e.geometry?.outside_mm3,replay:e.replay,artifacts:e.accepted_sha,evidence_path:e.evidence_path},null,2)}catch(e){$('evidence').textContent=e.message}};
-req('/api/providers').then(x=>Object.entries(x).forEach(([k,v])=>$('provider').add(new Option(k+' · '+v,k))));function bench(){req('/api/benchmark').then(x=>{const t=document.createElement('table');const h=t.createTHead().insertRow();['组别','状态','独立 reward','任务','Token','秒','重放','轨迹','失败或说明'].forEach(v=>{const c=document.createElement('th');c.textContent=v;h.append(c)});const body=t.createTBody();[...x.new,...x.historical].forEach(r=>{const tr=body.insertRow();[r.group,r.status||r.mode,r.reward===null?'—':r.reward.toFixed(6),r.task||'历史开发题',r.tokens??'—',(r.wall_seconds??r.wall)?.toFixed(0)??'—',r.replay??'—'].forEach(v=>tr.insertCell().textContent=v);const c=tr.insertCell();if(r.trace&&r.trial){const a=document.createElement('a');a.href='/api/benchmark/trace/'+r.trial;a.textContent='原始 trace';c.append(a)}else c.textContent='—';tr.insertCell().textContent=r.error??'—'});const roll=document.createElement('div');roll.className='rollups';Object.entries(x.summary||{}).forEach(([g,v])=>{const p=document.createElement('span');p.textContent=g+' · n='+v.n+' · mean='+(v.mean?.toFixed(6)??'—')+' · 重放 '+v.replay_pass+'/'+(v.replay_denominator??v.n);roll.append(p)});$('bench').replaceChildren(roll,t)}).catch(()=>{$('bench').textContent='暂时无法读取离线结果；请访问 JSON 导出。'})}bench();setInterval(bench,15000);hist();refresh();paint();setInterval(refresh,1800);setInterval(hist,8000);
-
-req('/api/create30').then(x=>{
- const score=x.create30?.toFixed(2)??'—';
- $('create30-status').textContent=x.state+' '+x.final_n+'/'+x.expected+' · 均分 '+score+' · 有效 CAD '+x.valid_cad+' · 重放 '+x.replay_pass+' · '+Object.entries(x.status).map(([k,v])=>k+': '+v).join(' / ');
- $('create30-baselines').replaceChildren(...x.official.map(y=>{const el=document.createElement('span');el.textContent=y.model+' / '+y.agent+' · '+y.create.toFixed(2);return el}));
- const t=document.createElement('table'), h=t.createTHead().insertRow(), body=t.createTBody();
- ['任务','状态','独立 reward','汇总 reward','Token','秒','重放','失败原因'].forEach(v=>{const c=document.createElement('th');c.textContent=v;h.append(c)});
- x.rows.forEach(r=>{const line=body.insertRow();[r.task,r.status,r.raw_reward?.toFixed(6)??'—',r.reward_for_aggregate?.toFixed(6)??'—',r.tokens??'—',r.wall_s?.toFixed(1)??'—',r.replay,r.error??'—'].forEach(v=>line.insertCell().textContent=v)});
- $('create30-table').replaceChildren(t);
-}).catch(()=>{$('create30-status').textContent='Create-30 数据未载入'});
-</script></html>
+</script></body></html>
