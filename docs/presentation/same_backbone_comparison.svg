@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="520" viewBox="0 0 1080 520" role="img" aria-labelledby="title description">
+<title id="title">CAD Bench V3 Create-30</title><desc id="description">GeoTree published score 56.42; Native Codex 49.18. Same model and tasks; different harnesses and token budgets.</desc>
+<rect width="1080" height="520" fill="#fff"/>
+<g font-family="system-ui, sans-serif" fill="#17273a">
+<text x="60" y="74" font-size="40" font-weight="700">CAD Bench V3 Create-30</text>
+<text x="60" y="115" font-size="22" fill="#526071">GPT-6.2 Sol / high · Mean reward out of 100</text>
+<path d="M340 157v226 M462 157v226 M584 157v226 M706 157v226 M828 157v226 M950 157v226" stroke="#e4eaf0"/>
+<text x="60" y="225" font-size="24">GeoTree (published)</text><rect x="340" y="197" width="344.140" height="43" rx="4" fill="#008077"/><text x="694.140" y="226" font-size="26" font-weight="700">56.42</text>
+<text x="60" y="324" font-size="24">Native Codex</text><rect x="340" y="296" width="299.975" height="43" rx="4" fill="#2457a6"/><text x="649.975" y="325" font-size="26" font-weight="700">49.18</text>
+<g font-size="17" text-anchor="middle" fill="#526071"><text x="340" y="409">0</text><text x="462" y="409">20</text><text x="584" y="409">40</text><text x="706" y="409">60</text><text x="828" y="409">80</text><text x="950" y="409">100</text></g>
+<text x="60" y="468" font-size="18" fill="#526071">Same backbone and tasks; different harnesses and token budgets.</text>
+</g></svg>
