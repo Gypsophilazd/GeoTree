@@ -1,6 +1,6 @@
-��a*m���,��L�S�?DVH�8ͽd�7�����,��t# GeoTree E06.2｜CAD Bench V3 Create-30
+# GeoTree E06.2｜CAD Bench V3 Create-30
 
-> 本页保留 2026-11-30 原始运行快照。后续六题本机复跑合并后的分数为 56.416339/100，30 题均有评分。更新后的分数和逐题图见 [最新汇总](presentation/geotree_create30_summary.md) 与 [逐题 CSV](presentation/geotree_create30_scores.csv)。本页的时间、Token、重放及表格均为原始运行记录。
+> 本页保留 2026-11-30 原始运行快照。按项目方更正，56.416339/100 来自后续一次完整的 Create-30 重跑，30 题均有评分；不是六题复跑后与旧批次拼接。更新后的分数和逐题图见 [最新汇总](presentation/geotree_create30_summary.md) 与 [逐题 CSV](presentation/geotree_create30_scores.csv)。本页的时间、Token、重放及表格均为原始运行记录。
 
 **COMPLETE 30/30**（快照时间 2026-11-30T21:28:47+08:00，UTC+8）。完整 Create-30 均分：**44.885018442012694**；与官方 Create 分差：**{'Claude Fable 5.1': -10.594981557987303, 'GPT-6 Astra': -7.374981557987304, 'Claude Opus 5.5': -5.984981557987304}**。未结束或未运行不填为 0，不将旧 E06 的 0.814775 合并，也不把样本均分与官方完整 30 题并列排名。
 
