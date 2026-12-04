@@ -1,6 +1,6 @@
 import csv,json,os,uuid,ast,time,threading,subprocess,sys,re
 from pathlib import Path
-from fastapi import FastAPI,HTTPException
+from fastapi import FastAPI,HTTPException,Request
 from fastapi.responses import FileResponse,JSONResponse
 from pydantic import BaseModel
 from .core import ROOT,cad,sha,validate,preview_existing
@@ -10,7 +10,7 @@ lock=threading.RLock()
 @app.middleware('http')
 async def same_origin(request,call_next):
  origin=request.headers.get('origin')
- if request.method=='POST' and origin and origin not in ('http://127.0.0.1:18765','http://localhost:18765','http://127.0.0.1:8765','http://localhost:8765','http://127.0.0.1:18961','http://localhost:18961','http://127.0.0.1:18962','http://localhost:18962'):
+ if request.method=='POST' and origin and origin not in ('http://127.0.0.1:18765','http://localhost:18765','http://127.0.0.1:8765','http://localhost:8765','http://127.0.0.1:18961','http://localhost:18961','http://127.0.0.1:18962','http://localhost:18962','http://127.0.0.1:18963','http://localhost:18963','http://127.0.0.1:18964','http://localhost:18964','http://127.0.0.1:18965','http://localhost:18965'):
   return JSONResponse({'detail':'cross-origin write disallowed'},status_code=403)
  return await call_next(request)
 
@@ -31,7 +31,7 @@ def update(p,status=None,event=None,**kw):
   s.update(kw)
   if event:append_event(p,event,s['status'],kw)
   save(p,s);return s
-PROMPT='Return a JSON CAD action with exact request_id, action=run_freecad, code, reason. No tools. Build a valid single parametric PartDesign Body using distinct named features. Only import FreeCAD, Part, Sketcher, math. No functions, classes, reflection, files or OS; loops allowed. The validator rejects slash characters in string literals except the save path: in FreeCAD expression strings replace division by 2 with multiplication by 0.5. Python arithmetic division outside strings is fine. Save only doc.saveAs("/app/answer.FCStd"). For under-specified obvious dimensions choose and state reasonable assumptions. '
+PROMPT='Return a JSON CAD action with exact request_id, action=run_freecad, code, reason. No tools. Build a valid single parametric PartDesign Body using distinct named features. Only import FreeCAD, Part, Sketcher, math. No functions, classes, reflection, files or OS; loops allowed. For FreeCAD 1.1 avoid Sketcher SketchObject.Support; use explicit Placement for sketches. The validator rejects slash characters in string literals except the save path: in FreeCAD expression strings replace division by 2 with multiplication by 0.5. Python arithmetic division outside strings is fine. Save only doc.saveAs("/app/answer.FCStd"). For under-specified obvious dimensions choose and state reasonable assumptions. '
 def get_prompt(s):return PROMPT+json.dumps(dict(request_id=s['id'],public_task=s['prompt'],revision=s.get('revision')),ensure_ascii=False)
 def execute(p,a,usage,model):
  try:
@@ -53,6 +53,20 @@ def repair_image(phase:str):
  return FileResponse(FRONT/'repair'/f'{phase}.png',media_type='image/png')
 @app.get('/api/providers')
 def providers():return {'Codex':'LIVE · requires Windows bridge','DeepSeek Flash':'LIVE' if deepseek.available() else 'NOT_CONFIGURED','Mock':'MOCK · transport only'}
+@app.get('/api/health')
+def health():return {'service':'GeoTree Studio','root':str(ROOT.resolve()),'data':str(DATA)}
+class ApiKey(BaseModel):
+ key:str
+@app.post('/api/deepseek/key')
+def configure_deepseek(x:ApiKey,request:Request):
+ origin=request.headers.get('origin','')
+ host=request.headers.get('host','')
+ if host not in ('127.0.0.1:18962','localhost:18962','127.0.0.1:18963','localhost:18963','127.0.0.1:18964','localhost:18964','127.0.0.1:18965','localhost:18965') or origin!='http://'+host:
+  raise HTTPException(403,'仅允许本机页面配置密钥')
+ try:deepseek.save_key(x.key)
+ except ValueError as e:raise HTTPException(400,str(e))
+ except OSError:raise HTTPException(500,'无法保存本机密钥')
+ return {'configured':True}
 @app.get('/api/jobs')
 def jobs():return sorted([read(p) for p in DATA.iterdir() if (p/'state.json').is_file()],key=lambda s:s['created'],reverse=True)
 class Input(BaseModel):
@@ -65,7 +79,7 @@ def create(x:Input):
 def create_run(x,revision=None):
  if not 1<=len(x.prompt.strip())<=6000 or x.provider not in providers():raise HTTPException(400)
  with lock:
-  if x.provider=='Codex' and len([s for s in jobs() if s['provider']=='Codex'])>=int(os.getenv('GEOTREE_STUDIO_CODEX_LIMIT','2')):raise HTTPException(409,'Codex session authorization limit for this run directory')
+  if x.provider=='Codex' and len([s for s in jobs() if s['provider']=='Codex'])>=int(os.getenv('GEOTREE_STUDIO_CODEX_LIMIT','100')):raise HTTPException(409,'Codex session authorization limit for this run directory')
   if any(s['status'] in ('queued','model','building','replaying') for s in jobs()):raise HTTPException(409,'Only one active run')
   if x.provider=='DeepSeek Flash' and not deepseek.available():raise HTTPException(409,'NOT_CONFIGURED')
   p=DATA/uuid.uuid4().hex;p.mkdir()
@@ -87,8 +101,22 @@ def create_run(x,revision=None):
        state=read(p)
        if state['status']=='model':append_event(p,event,'model',{'stream':stream})
       last_event=now
-    a,u,m=deepseek.call(get_prompt(s),emit)
-    execute(p,a,u,m)
+    prompt=get_prompt(s)
+    for attempt in range(1,4):
+     if read(p)['status']=='cancelled':return
+     a,u,m=deepseek.call(prompt,emit)
+     if read(p)['status']=='cancelled':return
+     execute(p,a,u,m)
+     current=read(p)
+     if current['status']!='failed' or attempt==3:return
+     previous_code=a.get('code','') if isinstance(a,dict) else ''
+     with lock:
+      if read(p)['status']=='cancelled':return
+      for folder in ('artifact','replay'):
+       path=p/folder
+       if path.exists():path.rename(p/f'{folder}-attempt-{attempt}')
+      update(p,'model','retry_after_failure',attempt=attempt+1,error=None,features=None,sha=None,replay=None)
+     prompt=get_prompt(s)+'\nRepair the previous script using this execution error. Return a complete corrected script. '+json.dumps({'previous_code':previous_code,'error':current.get('error')},ensure_ascii=False)
    except Exception as e:update(p,'failed','provider_failed',error=str(e))
   threading.Thread(target=go,daemon=True).start()
  return read(p)
@@ -116,7 +144,7 @@ def commands(i:str):
 @app.get('/api/jobs/{i}')
 def get(i:str):
  p=jd(i); f=p/'events.jsonl'
- with lock:return read(p)|{'events':[json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []}
+ with lock:return read(p)|{'events':[json.loads(x) for x in f.read_text().splitlines()] if f.exists() else [],'occ_evidence_available':(p/'occ-evidence.json').is_file()}
 @app.post('/api/jobs/{i}/cancel')
 def cancel(i:str):
  p=jd(i)

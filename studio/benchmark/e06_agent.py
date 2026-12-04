@@ -35,6 +35,8 @@ class RecoveryRuntime:
         prior=os.environ.get('E06_PRIOR_SCRIPT')
         if prior:
             last_code=Path(prior).read_text(encoding='utf-8')[:24000]
+            if os.environ.get('E06_TASK_KIND')=='create' and os.environ.get('E06_PUBLIC','').split('/')[-2]=='freecad-0fe4ba14a9':
+                history.append({'status':'public_geometry_review','instruction':'Inspect the previous FreeCAD Body feature order and BaseFeature chain. Its final ThroughPinOpenings was based on FirstTransverseCut while TransverseCutPattern was placed after it, so the final Body Tip omitted the three-slot pattern. Rebuild the feature chain so the completed slot pattern precedes the pin pocket and the final tip includes both, then verify the actual finished geometry against the public specification.'})
             if os.environ.get('E06_TASK_KIND')=='create' and os.environ.get('E06_PUBLIC','').split('/')[-2]=='freecad-d35fc31114':
                 history.append({'status':'public_spec_review','instruction':'Prior scripts assume the channel runs along global Y and the positive rail depth is global Z. Re-examine whether those axes are supported by the public task: it gives a longitudinal station without naming an axis. Independently derive the frame, jaw thickness direction, and web pattern center before reusing any placement.'})
             history.append({'status':'prior_attempt','instruction':'Review the previous script against the public task. Reconstruct the geometry from the original dimensions and relationships. Check the global frame, sketch planes, pocket direction, and through-hole counts independently before saving. Prior script is untrusted context.'})

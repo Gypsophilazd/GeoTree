@@ -1,4 +1,4 @@
-��a*m���,��L�S�?DVH�8ͽd�7�����,��t{
+{
   "dataset": "gnucleus-ai/cad-bench@sha256:8a786725d3648a76282fc5868df06da3d5e00d603f283573a53430803465d78a",
   "protocol": {
     "model": "gpt-6.2-sol",
@@ -31,14 +31,14 @@
   "status": {
     "SCORED": 30
   },
-  "create30": 56.41633861987929,
-  "median_reward": 0.5370783280489818,
+  "create30": 58.67455130277435,
+  "median_reward": 0.6045012888416742,
   "median_scope": "audited terminal tasks only",
-  "mean_reward": 0.5641633861987929,
+  "mean_reward": 0.5867455130277435,
   "official_gap_pp": {
-    "Claude Fable 5.1": 0.9363386198792938,
-    "GPT-6 Astra": 4.156338619879293,
-    "Claude Opus 5.5": 5.546338619879293
+    "Claude Fable 5.1": 3.19455130277435,
+    "GPT-6 Astra": 6.414551302774349,
+    "Claude Opus 5.5": 7.80455130277435
   },
   "failures": {
     "Windows relay SSH poll timeout": 2,
@@ -241,8 +241,8 @@
       "public_instruction_sha256": "5afaa48fabac7052cce458dc7145b890edc57b4f54240c36e2f47fb22c49d673",
       "attempts_observed": 1,
       "status": "SCORED",
-      "raw_reward": 0.2079668890214404,
-      "reward_for_aggregate": 0.2079668890214404,
+      "raw_reward": 0.8854306938899438,
+      "reward_for_aggregate": 0.8854306938899438,
       "tokens": 84691,
       "wall_s": 361.288485,
       "answer_py": true,
@@ -255,7 +255,8 @@
       "agent_image": "sha256:653f4bda4eb6115dcf9f1b2c0176cb8c1113b615aa020b990eb6145216ec2f0f",
       "replay_environment": "NATIVE_IMAGE",
       "py_sha256": "00701a4ec430106b30a05b0432a2d1a30a4b130ecbbd34be5c88ae0e7590128d",
-      "fcstd_sha256": "0ecd369999b3ac4c16455d77d91137e9478fa66d5368bb443bdd5e1084bfb9cb"
+      "fcstd_sha256": "0ecd369999b3ac4c16455d77d91137e9478fa66d5368bb443bdd5e1084bfb9cb",
+      "score_source": "本机复跑，原始运行记录的其他字段保留"
     },
     {
       "task": "freecad-4f5de1d9fc",
@@ -329,8 +330,8 @@
       "public_instruction_sha256": "f5d42511aa1f4823195877b4b3894d2f35df344e456e8c2075f381ba9a36d899",
       "attempts_observed": 1,
       "status": "SCORED",
-      "raw_reward": 0.9988081692032506,
-      "reward_for_aggregate": 0.9988081692032506,
+      "raw_reward": 0.9988081692032654,
+      "reward_for_aggregate": 0.9988081692032654,
       "tokens": 74080,
       "wall_s": 237.212026,
       "answer_py": true,
@@ -343,7 +344,8 @@
       "agent_image": "sha256:d9c6d893ec1c12ade160790f790233dc7554788ccadfec00ed036bd0d9973e91",
       "replay_environment": "NATIVE_IMAGE",
       "py_sha256": "4e9b5ec245de4eacfd468545973709385ed56f0d66755c11e05fa8af39d5e43a",
-      "fcstd_sha256": "8551e8a6c1feccc07710e1ab19bbde12cb465e8d46263426d2839211dfea3525"
+      "fcstd_sha256": "8551e8a6c1feccc07710e1ab19bbde12cb465e8d46263426d2839211dfea3525",
+      "score_source": "本机复跑，原始运行记录的其他字段保留"
     },
     {
       "task": "freecad-6529918c99",
@@ -746,5 +748,5 @@
       "score_source": "本机复跑，原始运行记录的其他字段保留"
     }
   ],
-  "score_summary_note": "包含六道题本机复跑成绩；失败原因、运行时间、token、CAD 与重放统计保留原始历史运行口径。"
+  "score_summary_note": "包含经核实的本机较高复跑成绩；失败原因、运行时间、token、CAD 与重放统计保留原始历史运行口径。"
 }

@@ -11,15 +11,14 @@ def req(p,x=None):
 schema=ROOT/'schema.json'
 schema.write_text(json.dumps(dict(type='object',additionalProperties=False,required=['request_id','action','code','reason'],properties={k:{'type':'string'} for k in ('request_id','action','code','reason')})))
 argv=json.loads((HERE/'recovery-argv-template.json').read_text())['argv']
-argv[0]='codex';argv[argv.index('--output-schema')+1]=str(schema)
+argv[0]=os.getenv('GEOTREE_CODEX_EXE','codex');argv[argv.index('--output-schema')+1]=str(schema)
 argv=[('model_instructions_file='+json.dumps(str(HERE/'cad-role.md'))) if a.startswith('model_instructions_file=') else a for a in argv]
-started=time.monotonic()
-for turn in range(int(os.environ.get("GEOTREE_BRIDGE_JOBS","2"))):
- while time.monotonic()-started<1800:
-  j=req('/bridge/claim',{})
+while True:
+ while True:
+  try:j=req('/bridge/claim',{})
+  except (OSError,ValueError):time.sleep(3);continue
   if j:break
   time.sleep(1)
- else:break
  i=j['id'];p=ROOT/(i if j.get('attempt',1)==1 else i+'-clarified');p.mkdir();(p/'minimal').mkdir()
  prompt=p/'prompt.txt';prompt.write_text(j['prompt'],encoding='utf-8')
  ans=p/'answer.json'; out=p/'events.jsonl';err=p/'stderr.txt'

@@ -14,8 +14,28 @@ figure{border:1px solid var(--line);position:relative}figcaption{font:12px Conso
 body,header b,.atlas .mast h1,.caption,figcaption,pre,small,button,select,textarea{font-family:var(--family)}header{background:#5BA5B2;color:#102e34}header button{color:var(--ink)}header small{color:#123f47}.atlas{grid-template-columns:minmax(160px,16%) minmax(0,1fr)}.contents{display:grid;gap:2px;margin-bottom:28px}.contents a{padding:10px 8px;text-decoration:none;border-bottom:1px solid var(--line)}.atlas .mast h1,.chapter h2{font-weight:520;letter-spacing:-.045em}.mast{padding-block:8px 14px}.atlas figcaption{border-top:3px solid var(--aqua);background:#e4eeee}.process{display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#e2eeee;padding:9px 14px;font-size:13px;overflow-wrap:anywhere}.process strong{color:#245d67}#compose textarea{background:#fffdf8;border:1px solid var(--line);border-radius:4px;padding:10px}#run{background:#5BA5B2;color:#0c2b32;border-color:#4a929e}#status[data-state=error],#status[data-state=failed]{color:#973d32}#status[data-state=queued],#status[data-state=building]{color:#215a69}.chapter{max-width:1100px;margin:60px auto 0;padding:44px clamp(16px,5vw,76px);border-top:1px solid var(--line)}.chapter h2{font-size:clamp(30px,4vw,54px);margin-bottom:12px}.chapter .lead{font-size:clamp(18px,2.4vw,27px);margin-bottom:16px}.chapter p{max-width:76ch;line-height:1.9}.capabilities{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:32px}.capabilities h3{font-size:19px;border-top:3px solid var(--aqua);padding-top:14px}.capabilities p{margin-top:6px;color:var(--muted)}#catalog{background:#edf3ef}#score-list{columns:2;column-gap:32px}#score-list details{break-inside:avoid;border:0;padding:2px 4px}#score-list summary{display:flex;gap:8px;align-items:baseline;font-weight:400}#score-list summary i{flex:1;border-bottom:1px dotted #739399}#score-list summary b{font-variant-numeric:tabular-nums}#score-list details[open] summary{color:var(--acc)}#score-summary{margin:16px 0;color:var(--acc)}a:hover,button:hover:not(:disabled),summary:hover,textarea:hover,select:hover{outline:1px solid var(--aqua);outline-offset:1px}#usage p{margin-bottom:14px}
 @media(max-width:740px){.atlas{display:block}.contents{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}.contents a{font-size:13px;padding:4px}.chapter{margin-top:24px;padding:24px 8px}.capabilities{grid-template-columns:1fr;gap:12px}#score-list{columns:1}header nav{gap:5px}.atlas aside{padding:0}.mast{padding-block:6px}}
  :root{--bg:#F7F3EB;--surface:white;--board:#F7F3EB;--ink:#193e46;--line:#bcc6c5;--muted:#526162;--acc:#286775;--family:"Times New Roman","Source Han Sans SC","Noto Sans SC","Microsoft YaHei UI",sans-serif}body{font-size:17px}header{background:#5BA5B2;color:white}header small{color:#163f47}header button{background:#f6f8f7}.atlas{grid-template-columns:minmax(195px,20%) minmax(0,1fr)}.atlas .mast{border-bottom:2px solid #293638}.process{background:#e2eeee}.atlas figcaption{background:#e4eeee;border-top-color:#5BA5B2}#run{background:#286775;color:white}button:disabled{opacity:.5}#catalog{background:#edf3ef}#library{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}#library section{padding:12px;background:white;border-top:3px solid #5BA5B2}#library section>div{height:360px;overflow:auto}#library button{width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent}#library small{display:block;color:var(--muted)}dialog{width:min(720px,90vw);max-height:78vh;overflow:auto;color:var(--ink);border:1px solid var(--line);padding:26px}dialog::backdrop{background:#15262980}dialog form{float:right}#drawing{display:block;max-width:100%;margin:14px auto}#description{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}.monitor{border-block:1px solid var(--line);padding:12px 0}.monitor ol{height:130px;overflow:auto;font-size:14px;padding-left:22px}meter{display:block;width:min(320px,90%)}@media(max-width:760px){.atlas{display:flex;flex-direction:column}.atlas aside{order:2}.monitor ol{height:80px}#library{grid-template-columns:1fr}#library section>div{height:180px}}
-header{color:#10343d}#run{background:#5ba5b2;color:#102f36;border-color:#4d95a2}#library section>div{height:390px}#library button{font-size:14px;line-height:1.3;padding:4px 5px;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:4px}#library small{font:12px "Times New Roman",serif;white-space:nowrap;color:#49656a}.repair-images{display:flex;flex-wrap:wrap;gap:12px}.repair-images figure{flex:1 1 220px;margin:0;background:#f7f3eb}.repair-images img{width:100%;display:block}.tools{margin-top:18px}.tools summary{font-size:22px}footer{padding-bottom:34px}@media(max-width:760px){#library section>div{height:270px}#library button{min-height:36px}}.repair-guide{max-width:760px;background:#f7f3eb;margin:16px 0}.repair-guide svg{display:block;width:100%;height:auto}.repair-guide figcaption{line-height:1.5}#sketch-switch{font-size:13px;min-height:32px;padding:4px 10px;margin-right:auto}#library button{position:relative}.task-preview{display:none;width:100%;max-height:170px;object-fit:contain}#library button:has(.task-preview){flex-wrap:wrap}#library button:hover .task-preview,#library button:focus-visible .task-preview{display:block}#part-model{display:block;width:min(100%,460px);max-height:300px;object-fit:contain;margin:12px auto}</style><body data-edition="Engineering"><header><div><b>GeoTree</b><small>LINE ASSEMBLY</small></div><nav><button id="motion">暂停动态</button><a href="#compose">建模输入</a><a href="#catalog">零件题库</a></nav></header><main><div class="atlas"><aside><nav class="contents"><a href="#work">构线工作台</a><a href="#ability">建模能力</a><a href="#catalog">题目目录</a><a href="#usage">结果</a><a href="#geometry">几何检查与修复</a></nav><section class="monitor"><h3>执行监视器</h3><ol id="commands"><li>等待建模任务</li></ol></section><details id="session-list"><summary>会话历史</summary><div id="history"></div></details></aside><article id="work"><div class="mast"><h1>构线工作台</h1><span class="caption">FreeCAD</span></div><figure><figcaption><b>模型视口</b><button type="button" id="sketch-switch">重播构线动画</button><span id="frame">模型预览</span></figcaption><div id="stage" data-empty="true"><canvas id="view" aria-label="真实三维模型"></canvas><div id="view-empty"><canvas id="art" aria-hidden="true"></canvas><span class="art-note">支架线稿 · 工程示意</span><strong id="view-title"></strong><p id="view-message"></p></div></div></figure><div class="process"><strong>建模记录</strong><span id="live-event" aria-live="polite">提交后显示最新事件</span></div><section id="compose"><h2>建模要求</h2><form id="build"><label>零件描述<textarea id="prompt" required maxlength="6000" placeholder="例如：创建一块 40 × 30 × 8 mm 的底板，在中心开直径 10 mm 的通孔。"></textarea></label><div class="command"><label>模型提供方<select id="provider"></select></label><button id="run" disabled>生成模型 ↗</button></div><button type="button" id="regenerate" disabled>重新建模</button><output id="status" role="status">正在连接</output><div id="job-actions" hidden><button type="button" id="cancel" hidden>取消任务</button><button type="button" id="retry" hidden>重试生成</button><button type="button" id="clarify" hidden>提交补充描述</button></div></form></section><section id="results" hidden><h2>构建完成后的特征回放</h2><div id="steps"></div><div class="buttons"><button id="play">播放特征</button><button id="replay">回放保存结果</button></div><nav id="downloads"></nav></section> <details id="diagnosis" hidden><summary>会话诊断</summary><section id="timeline-group"><h3>运行时间线</h3><pre id="timeline"></pre></section><button id="jobocc">读取 OCC 证据</button></details></article></div><section id="ability" class="chapter"><h2>Agent 能做什么</h2><p class="lead">从尺寸和约束，建立可编辑的特征树。</p><div class="capabilities"><div><h3>描述与约束</h3><p>描述基准面、孔位、方向和单位。模型提供方生成 Python 脚本，依次创建草图和特征。</p></div><div><h3>FreeCAD 参数化建模</h3><p>FreeCAD 通过 OpenCASCADE 几何内核计算实体。第一次构建导出特征网格，第二次独立构建核对特征、体积与边界尺寸。</p></div><div><h3>追溯几何证据</h3><p>读取会话已归档的 OCC 证据，或对内置合成件运行角度检查及限定修复，比较修复前后的结果。</p></div></div></section>
-<section id="catalog" class="chapter"><h2>零件题库</h2><p>选择零件，查看尺寸要求、原文和已有运行记录。</p><div id="library">正在读取题目…</div><dialog id="spec"><form method="dialog"><button autofocus>关闭</button></form><h2 id="part-name"></h2><p id="part-meta"></p><button id="lang">English</button><img id="part-model" hidden alt=""><img id="drawing" hidden alt="题目原始工程图"><div id="description"></div><details><summary>原题参数</summary><pre id="parameters"></pre></details></dialog></section><section id="usage" class="chapter"><h2>结果</h2><p class="lead">检查工件，再交付模型。</p><p>生成成功后，在工作台选择特征，拖动观察模型，滚轮缩放。下载 FCStd 继续编辑，下载 STL 使用最终网格，或保存 Python 脚本及事件日志以便复查。</p><p>打开会话历史可恢复生成记录。任务结束后选择真实提供方，点击「重新建模」，会按原始要求创建新版本，并保留此前结果。</p><a href="#work">返回工作台 ↑</a></section></main><footer><details class="tools" id="geometry" open><summary>几何检查与修复</summary><div class="repair-images">
+header{color:#10343d}#run{background:#5ba5b2;color:#102f36;border-color:#4d95a2}#library section>div{height:390px}#library button{font-size:14px;line-height:1.3;padding:4px 5px;min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:4px}#library small{font:12px "Times New Roman",serif;white-space:nowrap;color:#49656a}.repair-images{display:flex;flex-wrap:wrap;gap:12px}.repair-images figure{flex:1 1 220px;margin:0;background:#f7f3eb}.repair-images img{width:100%;display:block}.tools{margin-top:18px}.tools summary{font-size:22px}footer{padding-bottom:34px}@media(max-width:760px){#library section>div{height:270px}#library button{min-height:36px}}.repair-guide{max-width:760px;background:#f7f3eb;margin:16px 0}.repair-guide svg{display:block;width:100%;height:auto}.repair-guide figcaption{line-height:1.5}#sketch-switch{font-size:13px;min-height:32px;padding:4px 10px;margin-right:auto}#library button{position:relative}.task-preview{display:none;width:100%;max-height:170px;object-fit:contain}#library button:has(.task-preview){flex-wrap:wrap}#library button:hover .task-preview,#library button:focus-visible .task-preview{display:block}#part-model{display:block;width:min(100%,460px);max-height:300px;object-fit:contain;margin:12px auto}#library section>div{height:auto;overflow:visible}
+body{font-size:19px}
+h2{font-size:21px}
+h3{font-size:17px}
+label,output,figcaption span,header small,#view-message{font-size:15px}
+#view-title,#results h2{font-size:18px}
+#steps span,#history span,.art-note{font-size:14px}
+.monitor ol{font-size:16px}
+#library button{font-size:16px}
+#library small{font-size:14px}
+#library button:has(.task-preview){flex-wrap:nowrap}
+#library button:hover,#library button:focus-visible{z-index:5}
+.task-preview{position:absolute;top:calc(100% + 3px);left:0;width:min(280px,80vw);max-width:none;max-height:200px;object-fit:contain;background:#F7F3EB;border:1px solid #5BA5B2;box-shadow:0 8px 20px #193e4624;pointer-events:none;z-index:10}
+@media(max-width:760px){#library button{font-size:16px}}
+
+#api-key-dialog{max-width:min(90vw,480px);border:1px solid #5BA5B2;background:#F7F3EB;color:#193e46;padding:24px}#api-key-dialog::backdrop{background:#193e4666}#api-key-dialog input{width:100%;padding:10px;border:1px solid #9cb6b9;background:#fff;font:inherit}#api-key-button{align-self:start}#api-key-feedback{color:#a5352b}
+.task-preview.preview-dark-bg,.task-preview.preview-light-bg{box-shadow:none;border:0}.preview-dark-bg{filter:url(#preview-dark)}.preview-light-bg{filter:url(#preview-light)}
+</style><body data-edition="Engineering"><svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<filter id="preview-dark" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 4 0 0 -0.65" result="masked"/><feFlood flood-color="#f7f3eb" result="paper"/><feComposite in="masked" in2="paper" operator="over"/></filter>
+<filter id="preview-light" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -5 5 0 0 0" result="masked"/><feFlood flood-color="#f7f3eb" result="paper"/><feComposite in="masked" in2="paper" operator="over"/></filter>
+</defs></svg><header><div><b>GeoTree</b><small>LINE ASSEMBLY</small></div><nav><button id="motion">暂停动画</button></nav></header><main><div class="atlas"><aside><nav class="contents"><a href="#work">构线工作台</a><a href="#ability">建模能力</a><a href="#catalog">题库</a><a href="#usage">结果</a><a href="#geometry">几何检查与修复</a></nav><section class="monitor"><h3>执行监视器</h3><p id="monitor-result" role="status">任务状态：等待建模</p><ol id="commands"><li>等待建模任务</li></ol></section><details id="session-list"><summary>会话历史</summary><div id="history"></div></details></aside><article id="work"><div class="mast"><h1>构线工作台</h1><span class="caption">FreeCAD</span></div><figure><figcaption><b>模型视口</b><button type="button" id="sketch-switch">重播构线动画</button><span id="frame">模型预览</span></figcaption><div id="stage" data-empty="true"><canvas id="view" aria-label="真实三维模型"></canvas><div id="view-empty"><canvas id="art" aria-hidden="true"></canvas><strong id="view-title"></strong><p id="view-message"></p></div></div></figure><div class="process"><strong>建模记录</strong><span id="live-event" aria-live="polite">提交后显示最新事件</span></div><section id="compose"><h2>建模要求</h2><form id="build"><label>零件描述<textarea id="prompt" required maxlength="6000" placeholder="例如：创建一块 40 × 30 × 8 mm 的底板，在中心开直径 10 mm 的通孔。"></textarea></label><div class="command"><label>模型提供方<select id="provider"></select></label><button id="run" disabled>生成模型 ↗</button></div><button type="button" id="regenerate" disabled>重试生成</button><button type="button" id="api-key-button">API-key</button><output id="status" role="status">正在连接</output><div id="job-actions" hidden><button type="button" id="cancel" hidden>取消任务</button><button type="button" id="retry">新建模</button><button type="button" id="clarify" hidden>提交补充描述</button></div></form><dialog id="api-key-dialog"><h2>DeepSeek API-key</h2><p>密钥仅保存在本机用户目录。提交建模任务将消耗该账户额度。</p><label>API-key <input id="api-key-input" type="password" autocomplete="off" spellcheck="false"></label><p id="api-key-feedback" role="alert"></p><div class="buttons"><button type="button" id="api-key-save">确定</button><button type="button" onclick="document.getElementById('api-key-input').value='';document.getElementById('api-key-dialog').close()">取消</button></div></dialog></section><section id="results" hidden><h2>构建完成后的特征回放</h2><div id="steps"></div><div class="buttons"><button id="play">播放特征</button><button id="replay">回放保存结果</button></div><nav id="downloads"></nav></section> <details id="diagnosis" hidden><summary>会话诊断</summary><section id="timeline-group"><h3>运行时间线</h3><pre id="timeline"></pre></section><button id="jobocc">读取 OCC 证据</button></details></article></div><section id="ability" class="chapter"><h2>Agent 能做什么</h2><p class="lead">从尺寸和约束，建立可编辑的特征树。</p><div class="capabilities"><div><h3>描述与约束</h3><p>描述基准面、孔位、方向和单位。模型提供方生成 Python 脚本，依次创建草图和特征。</p></div><div><h3>参数化建模</h3><p>FreeCAD 通过 OpenCASCADE 几何内核计算实体。第一次构建导出特征网格，第二次独立构建核对特征、体积与边界尺寸。</p></div><div><h3>追溯几何证据</h3><p>读取会话已归档的 OCC 证据，或对内置合成件运行角度检查及限定修复，比较修复前后的结果。</p></div></div></section>
+<section id="catalog" class="chapter"><h2>题库</h2><div id="library">正在读取题目…</div><dialog id="spec"><form method="dialog"><button autofocus>关闭</button></form><h2 id="part-name"></h2><p id="part-meta"></p><button id="lang">English</button><img id="part-model" hidden alt=""><img id="drawing" hidden alt="题目原始工程图"><div id="description"></div><details><summary>原题参数</summary><pre id="parameters"></pre></details></dialog></section><section id="usage" class="chapter"><h2>结果</h2><p class="lead">检查工件，再交付模型。</p><p>生成成功后，在工作台选择特征，拖动观察模型，滚轮缩放。下载 FCStd 继续编辑，下载 STL 使用最终网格，或保存 Python 脚本及事件日志以便复查。</p><p>打开会话历史可恢复生成记录。任务结束后选择真实提供方，点击「重试生成」，会按原始要求创建新版本，并保留此前结果。</p><a href="#work">返回工作台 ↑</a></section></main><footer><details class="tools" id="geometry" open><summary>几何检查与修复</summary><div class="repair-images">
 <figure><img src="/repair/before.png" alt="修复前的 FreeCAD 工件"><figcaption>修复前 · 66.048°</figcaption></figure>
 <figure><img src="/repair/after.png" alt="修复后的 FreeCAD 工件"><figcaption>修复后 · 90.000°</figcaption></figure>
 </div><div id="evidence" aria-live="polite"></div></details></footer><script>(()=>{
@@ -90,7 +110,7 @@ function draw(now){
  if(!paused&&!document.hidden&&!host.hidden)frame=requestAnimationFrame(draw);
 }
 function wake(){if(!frame){last=0;frame=requestAnimationFrame(draw);}}
-function setPause(value){paused=value;toggle.textContent=paused?'继续动态':'暂停动态';toggle.setAttribute('aria-pressed',String(paused));document.body.classList.toggle('paused',paused);wake();}
+function setPause(value){paused=value;toggle.textContent=paused?'继续动画':'暂停动画';toggle.setAttribute('aria-pressed',String(paused));document.body.classList.toggle('paused',paused);wake();}
 const switcher=document.querySelector('#sketch-switch');
 switcher.onclick=()=>{
  if(typeof geo!=='undefined' && geo && !host.hidden){host.hidden=true;switcher.textContent='查看构线动画';return;}
@@ -111,6 +131,13 @@ const boardColor = [.969,.953,.922];
 let id = localStorage.getItem('geotree.session') || localStorage.getItem('job') || '', geo, yaw=.55, pitch=.65, z=1, prev=null;
 let session, selected=-1, loadedSha, features, reading=false, sending=false, playing=0, meshRequest=0, sessionGeneration=0;
 const labels = {queued:'排队中',model:'正在生成方案',building:'正在构建 CAD',replaying:'正在独立验证',done:'已完成',failed:'生成失败',cancelled:'已取消',needs_clarification:'等待澄清'};
+const eventNames={user_text_received:'已接收建模要求',provider_started:'开始生成建模方案',validated_action:'建模脚本已通过检查，开始构建',features_exported:'模型与特征网格已导出，开始独立重放',independent_freecadcmd_replay:'独立重放检查结束',runtime_error:'建模执行失败',provider_failed:'模型提供方调用失败',retry_after_failure:'正在根据失败信息重新生成',retry_saved_script:'正在重试已保存的脚本',cancellation_requested:'已请求取消任务',codex_process_claimed:'ChatGPT 中继已接收任务',codex_failed:'ChatGPT 执行失败',codex_response_received:'ChatGPT 已返回建模脚本',mock_transport_only:'模拟流程结束，未生成模型','codex.thread.started':'已建立 ChatGPT 会话','codex.turn.started':'ChatGPT 开始生成方案','codex.item.completed':'ChatGPT 返回一项处理结果','codex.turn.completed':'ChatGPT 方案生成完成','response.output_text.delta':'正在接收模型提供方输出'};
+function eventText(event){return eventNames[event.event] || (event.event?.startsWith('codex.')?'ChatGPT 处理事件':'系统事件：'+event.event);}
+function commandLabel(label){
+ const names={'PartDesign::Body':'模型主体','Sketcher::SketchObject':'草图','PartDesign::Pad':'拉伸特征','PartDesign::Pocket':'切除特征','PartDesign::Revolution':'旋转特征','PartDesign::AdditiveLoft':'放样特征','PartDesign::SubtractiveLoft':'放样切除特征','PartDesign::Fillet':'圆角特征','PartDesign::Chamfer':'倒角特征'};
+ if(label?.startsWith('创建 ')){const kind=label.slice(3);return '创建'+(names[kind] || '建模对象（'+kind+'）');}
+ return label==='保存模型'?'保存模型文件':label || '执行建模步骤';
+}
 const active = state => ['queued','model','building','replaying'].includes(state);
 const jobPath = (suffix='') => '/api/jobs/'+id+suffix;
 async function req(path, body) {
@@ -133,14 +160,14 @@ function controls() {
   $('regenerate').disabled=sending || !['done','failed','cancelled'].includes(state) || !$('provider').value || $('provider').value==='Mock';
   $('run').disabled=sending || active(state) || !$('provider').value;
   $('cancel').hidden=!active(state);
-  $('retry').hidden=!['failed','cancelled'].includes(state);
-  $('retry').disabled=sending || !$('provider').value;
+  $('retry').hidden=false;
+  $('retry').disabled=sending || active(state);
   $('clarify').hidden=!(state==='failed' && session.provider==='Codex' && (session.attempt??1)===1 && !session.features);
   $('clarify').disabled=sending;
   $('cancel').disabled=sending;
   $('job-actions').hidden=$('retry').hidden && $('clarify').hidden && $('cancel').hidden;
   $('timeline-group').hidden=!session;
-  $('jobocc').hidden=!session?.features;
+  $('jobocc').hidden=!session?.occ_evidence_available;
   document.body.dataset.phase = !session ? 'brief' : features ? 'review' : active(state) ? 'working' : 'finished';
   $('diagnosis').hidden=!session;
   if(session && $('session-meta')) $('session-meta').textContent=session.id?.slice(0,8) || '读取中';
@@ -150,7 +177,10 @@ function featureControls() {
   $('steps').replaceChildren(...(features?.steps || []).map((feature,index)=>{
     const button=document.createElement('button'), meta=document.createElement('span');
     button.textContent=feature.name;
-    meta.textContent=feature.type+' · '+Number(feature.volume).toFixed(2)+' '+feature.unit;
+    const previous=features.steps[index-1];
+    const unchanged=feature.geometry_changed===false;
+    const sameVolume=feature.geometry_changed==null && previous && Math.abs(feature.volume-previous.volume)<Math.max(1e-7,Math.abs(feature.volume)*1e-10);
+    meta.textContent=feature.type+' · '+Number(feature.volume).toFixed(2)+' '+feature.unit+(unchanged?' · 几何未变化':sameVolume?' · 体积未变化，请检查':'');
     button.append(meta);
     button.setAttribute('aria-current', String(index===selected));
     button.onclick=()=>{stopPlayback(); selectStep(index);};
@@ -168,7 +198,10 @@ async function selectStep(index) {
     if(selected!==-1 && selected!==index){$('stage').classList.remove('flash');void $('stage').offsetWidth;$('stage').classList.add('flash');}
     selected=index;
     [...$('steps').children].forEach((button,i)=>button.setAttribute('aria-current', String(i===index)));
-    $('frame').textContent=feature.name+' · '+feature.type+' · 拖动旋转 / 滚轮缩放';
+    const previous=features.steps[index-1];
+    const unchanged=feature.geometry_changed===false;
+    const sameVolume=feature.geometry_changed==null && previous && Math.abs(feature.volume-previous.volume)<Math.max(1e-7,Math.abs(feature.volume)*1e-10);
+    $('frame').textContent=feature.name+' · '+feature.type+(unchanged?' · 此特征未改变几何':sameVolume?' · 体积未变化，请检查特征':'')+' · 拖动旋转 / 滚轮缩放';
     paint();
     return true;
   } catch(error) {
@@ -201,6 +234,7 @@ function show(job, fill=true) {
   stopPlayback();
   ++meshRequest;
   ++sessionGeneration;
+  $('monitor-result').textContent=job?'任务状态：正在读取':'任务状态：等待建模';
   $('live-event').textContent=job?'正在读取建模记录':'提交后显示最新事件';
   id=job;
   localStorage.setItem('geotree.session',id);
@@ -227,26 +261,38 @@ async function refresh(fill=false) {
     session=data;
     const commands=await req(jobPath('/commands'));
     if(generation!==sessionGeneration)return;
-    const lines=new Map();
-    for(const item of commands)lines.set(item.line,item.label+' · '+item.state);
-    const values=Array.from(lines.values());
-    if(!values.length)values.push(labels[data.status]||data.status);
+    const lines=[];
+    for(const item of commands){
+      const text=commandLabel(item.label)+' · '+(item.state==='完成'?'已完成':item.state==='执行中'?'执行中':item.state==='失败'?'执行失败':item.state);
+      const last=lines.at(-1);
+      if(last && last.line===item.line && last.state==='执行中')lines[lines.length-1]={line:item.line,state:item.state,text};
+      else lines.push({line:item.line,state:item.state,text});
+    }
+    const values=lines.map(item=>item.text);
+    const outcome=data.status==='done'
+      ? (data.mode==='MOCK'?'任务结果：Mock 流程完成，未生成 CAD':'任务结果：模型检查与重放通过')
+      : data.status==='failed'?'任务结果：生成失败，模型未通过完整检查'
+      : data.status==='cancelled'?'任务结果：已取消'
+      : '任务状态：'+(labels[data.status]||data.status);
+    $('monitor-result').textContent=(!active(data.status)?'已保存记录 · ':'')+outcome;
+    $('monitor-result').dataset.state=data.status;
     const signature=JSON.stringify(values);
     if($('commands').dataset.value!==signature){
       $('commands').dataset.value=signature;
-      $('commands').replaceChildren(...values.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
+      $('commands').replaceChildren(...(values.length?values:['等待 FreeCAD 开始执行建模脚本']).map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
       $('commands').scrollTop=$('commands').scrollHeight;
     }
     const event=data.events?.at(-1);
-    $('live-event').textContent=event ? new Date(event.time*1000).toLocaleTimeString()+' · '+(labels[data.status] || data.status)+' / '+event.event : '等待后端事件';
+    $('live-event').textContent=event ? new Date(event.time*1000).toLocaleTimeString()+' · '+eventText(event) : '等待后端事件';
     if(fill) {
       $('prompt').value=data.prompt;
       if ([...$('provider').options].some(option=>option.value===data.provider && !option.disabled)) $('provider').value=data.provider;
     }
     const state=data.status, label=labels[state] || state;
     const hint=data.error || (data.mode==='MOCK' ? 'Mock 仅验证任务流程，未生成 CAD。' : active(state) ? '保留此页面或稍后从会话历史查看。' : '可检查建模记录，或使用当前描述生成新会话。');
-    if(!sending) status(state,label+(data.error?' · '+data.error:'')+(data.replay?' · '+data.replay:''),data.mode==='MOCK'&&state==='done'?'Mock 流程已完成':label,hint);
-    $('timeline').textContent=(data.events||[]).map(e=>new Date(e.time*1000).toLocaleTimeString()+'  '+e.event).join(String.fromCharCode(10));
+    const replayLabel=data.replay==='FEATURE_AND_METRIC_MATCH'?'特征与几何指标一致':data.replay==='MISMATCH'?'独立重放结果不一致':data.replay;
+    if(!sending) status(state,label+(data.error?' · '+data.error:'')+(replayLabel?' · '+replayLabel:''),data.mode==='MOCK'&&state==='done'?'Mock 流程已完成':label,hint);
+    $('timeline').textContent=(data.events||[]).map(e=>new Date(e.time*1000).toLocaleTimeString()+'  '+eventText(e)).join(String.fromCharCode(10));
     if(data.features?.steps.length && loadedSha !== (data.sha || data.features.artifact_sha256 || data.id)) {
       features=data.features;
       loadedSha=data.sha || features.artifact_sha256 || data.id;
@@ -300,7 +346,7 @@ async function submit(clarification=false) {
   } finally {sending=false;controls();}
 }
 $('build').onsubmit=event=>{event.preventDefault();submit();};
-$('retry').onclick=()=>submit();
+$('retry').onclick=()=>{ if(active(session?.status)||sending)return; localStorage.removeItem('job'); show('',false); $('prompt').value=''; $('commands').replaceChildren(Object.assign(document.createElement('li'),{textContent:'等待建模任务'})); $('prompt').focus(); };
 $('clarify').onclick=()=>submit(true);
 $('cancel').onclick=async()=>{
   const generation=sessionGeneration;
@@ -310,6 +356,19 @@ $('cancel').onclick=async()=>{
   finally{sending=false;controls();refresh();}
 };
 $('provider').onchange=controls;
+$('api-key-button').onclick=()=>{ $('api-key-input').value=''; $('api-key-feedback').textContent=''; $('api-key-dialog').showModal(); };
+$('api-key-save').onclick=async()=>{
+  const input=$('api-key-input'), button=$('api-key-save');
+  if(!input.value.trim()){ $('api-key-feedback').textContent='请输入 API 密钥。'; input.focus(); return; }
+  button.disabled=true;
+  try {
+    await req('/api/deepseek/key',{key:input.value}); input.value='';
+    await loadProviders(); $('provider').value='DeepSeek Flash'; controls();
+    $('api-key-dialog').close(); $('api-key-feedback').textContent='';
+    $('status').textContent='DeepSeek 密钥已保存；提交建模任务将使用该账户额度。';
+  } catch(error){ $('api-key-feedback').textContent=error.message; }
+  finally{button.disabled=false;}
+};
 async function evidence(path, body) {
   $('evidence').textContent='正在读取几何证据';
   $('jobocc').disabled=true;
@@ -333,43 +392,48 @@ $('jobocc').onclick=()=>id && evidence(jobPath('/occ'));
 async function loadProviders() {
   try {
     const providers=await req('/api/providers');
+    const previous=$('provider').value;
+    $('provider').replaceChildren();
     for(const [key,value] of Object.entries(providers)) {
       const label=value==='NOT_CONFIGURED'?'需在本机配置 API 密钥':value;
-      const option=new Option(key+' · '+label,key);
+      const option=new Option(key==='Codex'?'ChatGPT':key+' · '+label,key);
       option.disabled=value==='NOT_CONFIGURED';
       $('provider').add(option);
     }
+    if(previous && [...$('provider').options].some(option=>option.value===previous && !option.disabled)) $('provider').value=previous;
     controls();
-    show(id,Boolean(id));
+    if(!session) show(id,Boolean(id));
   }catch(error){status('error',error.message,'无法连接 Studio','确认服务已启动后刷新页面。');}
 }
 $('regenerate').onclick=async()=>{
   if($('regenerate').disabled)return;
   sending=true;controls();
   try{const next=await req(jobPath('/reset'),{prompt:'',provider:$('provider').value});show(next.id,true);history();}
-  catch(error){status('error',error.message,'重新建模失败');}
+  catch(error){status('error',error.message,'重试生成失败');}
   finally{sending=false;controls();}
 };
 req('/api/library').then(tasks=>{
-  const groups=['参数化创建','建模与修改','工程图重建'];
+  const createTasks=tasks.filter(task=>task.group==='参数化创建');
   $('library').replaceChildren();
-  for(const group of groups){
-    const rows=tasks.filter(t=>t.group===group),column=document.createElement('section'),heading=document.createElement('h3'),list=document.createElement('div');
-    heading.textContent=group+' / '+rows.length;column.append(heading,list);
+  for(let start=0;start<createTasks.length;start+=10){
+    const rows=createTasks.slice(start,start+10),column=document.createElement('section'),heading=document.createElement('h3'),list=document.createElement('div');
+    heading.textContent=(start+1)+'–'+(start+rows.length);column.append(heading,list);
     for(const t of rows){
       const button=document.createElement('button'),idLabel=document.createElement('small');
       button.textContent=t.name;idLabel.textContent=t.id;button.append(idLabel);if(t.modelPreview){
         const preview=new Image();preview.className='task-preview';preview.alt='';
+        if(['freecad-03561c2ec4','freecad-0a7d0da980'].includes(t.id))preview.classList.add('preview-dark-bg');
+        if(['freecad-0fe4ba14a9','freecad-171bcc8811'].includes(t.id))preview.classList.add('preview-light-bg');
         preview.addEventListener('error',()=>preview.remove(),{once:true});
         preview.src='/api/library/'+t.id+'/model-preview';button.append(preview);
       }
       button.onclick=()=>{
         const model=$('part-model');model.hidden=!t.modelPreview;
-        if(t.modelPreview){model.src='/api/library/'+t.id+'/model-preview';model.alt=t.name+'的模型';}
+        if(t.modelPreview){model.src='/api/library/'+t.id+'/model-preview';model.alt=t.name+'的模型';model.classList.toggle('preview-dark-bg',['freecad-03561c2ec4','freecad-0a7d0da980'].includes(t.id));model.classList.toggle('preview-light-bg',['freecad-0fe4ba14a9','freecad-171bcc8811'].includes(t.id));}
         $('part-name').textContent=t.name;
         const previewStatus=t.group==='参数化创建'&&!t.modelPreview?' · 暂无模型预览':'';
         const rerunStatus=Number.isFinite(t.rerunReward)?' · 复跑评分 '+t.rerunReward.toFixed(6):'';
-        $('part-meta').textContent=t.id+' · '+t.status+previewStatus+rerunStatus;
+        $('part-meta').textContent=t.id+' · '+t.status+previewStatus+rerunStatus+(t.modelPreviewNote?' · '+t.modelPreviewNote:'');
         $('parameters').textContent=t.params||'尺寸与位置见完整题目或工程图';
         let english=false;
         const render=()=>{
@@ -387,7 +451,7 @@ req('/api/library').then(tasks=>{
 }).catch(()=>{$('library').textContent='题库读取失败，请刷新重试。'});
 loadProviders();
 history();
-setInterval(refresh,1800);
+setInterval(refresh,500);
 setInterval(history,8000);
 
 const gl=$('view').getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
