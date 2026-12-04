@@ -1,10 +1,12 @@
-¬…a*mñáñ,¥€LúS†?DVHΩ8ÕΩdã7˜úñáñ,¥€t# GeoTree Studio ¬∑ E06
+# GeoTree Studio
 
-GeoTree turns text into a parametric FreeCAD design and exposes its script, real feature meshes, and geometry checks. It combines a loopback Studio with a research harness for task-grounded verification and bounded repair.
+[ÁÆÄ‰Ωì‰∏≠Êñá](README.zh-CN.md)
 
-## Quick start ‚Äî Ubuntu or Windows with WSL2 Ubuntu
+GeoTree is a task-grounded verification and bounded-repair harness for parametric CAD agents, built with FreeCAD and Harbor. Studio lets you generate CAD from text, inspect geometric features, and replay completed builds. The bundled repair demo checks an allowed parameter edit in isolation; it is not a general CAD repair engine.
 
-Requirements: Python 3.12, uv, Docker Linux containers (Docker Desktop WSL integration if using Windows). From the clone in Ubuntu:
+## Quick start
+
+Use Ubuntu, or WSL2 Ubuntu with Docker Desktop's Linux container integration. Install Python 3.12, uv, and Docker. From the repository root:
 
 ```bash
 bash scripts/setup-linux.sh
@@ -13,31 +15,31 @@ bash scripts/studio-smoke.sh
 bash scripts/studio-start.sh
 ```
 
-Open <http://127.0.0.1:8765/>. For remote Linux, forward a loopback port: `ssh -N -L 127.0.0.1:18765:127.0.0.1:8765 YOUR_SSH_HOST`. Keep Studio private; it is not a multi-user service. To reuse a compatible local FreeCAD 1.1 image set `GEOTREE_FREECAD_IMAGE` to its local ID or tag. See [Windows setup](docs/windows-setup.md).
+Open <http://127.0.0.1:18961/>. For remote Linux, forward the loopback port with `ssh -N -L 127.0.0.1:18765:127.0.0.1:18961 YOUR_SSH_HOST`. The optional Windows double-click launcher assumes its original checkout paths; fresh clones should use the steps above and the [Windows setup guide](docs/windows-setup.md).
 
-Mock tests transport and persistence, not CAD. For genuine model-free CAD use **Ê£ÄÊü•ÂêàÊàê‰ª∂Âè≥‰∏âËßí** and **ËøêË°å E05 ÈôêÂÆö‰øÆÂ§ç**; the bundled source is built, measured, edited in isolation and independently replayed. Preview before/after. No historical CAD files are required.
+The smoke test checks Mock transport and uses real FreeCAD to build, measure, repair, and replay a synthetic part. No model account or benchmark data is needed. Run `bash scripts/smoke-python.sh` for Python regressions.
 
-## Providers and replay
+### Optional live providers
 
-- **Codex:** verify your own Windows ChatGPT CLI login with `codex login status`. Set `GEOTREE_STUDIO_URL` to the Studio loopback URL (the relay default is port 18765), then run `py -3.13 bridge/windows/studio_bridge.py`. The tested model is GPT-6.2 Sol/high; entitlement and CLI options depend on your install. Credentials stay on the host.
-- **DeepSeek:** configure the backend with your own `DEEPSEEK_API_KEY` and set `GEOTREE_DEEPSEEK_APPROVED=1` only when authorized. The adapter uses Responses SSE and `deepseek-flash`; otherwise it reports NOT_CONFIGURED.
-- **LIVE** records actual model and FreeCAD events. **REPLAY** uses a saved local artifact without a model request. ‚ÄúFeature reconstruction‚Äù exports actual intermediate FreeCAD features after building; it is not a live modeling feed. Fresh installations have no historical sessions.
+- **Codex:** use your own Windows CLI login. Set `GEOTREE_STUDIO_URL` to the Studio URL reachable from Windows and run `py -3.13 bridge/windows/studio_bridge.py`. Credentials stay on the host.
+- **DeepSeek:** supply your own key and enable live use only when intended. Set `DEEPSEEK_API_KEY` and `GEOTREE_DEEPSEEK_APPROVED=1` in the backend environment before starting Studio. Do not commit credentials.
 
-## Architecture
+Feature playback reconstructs intermediate features after a build; it is not a live geometry feed or the benchmark verifier.
 
-FastAPI and WebGL Studio live in studio/. Agent execution, OCC queries, evidence gates, budgets and Harbor adapters are under src/geotree/. The bounded repair edits one allowed numeric AST slot, checks the constraint and geometry outside the intended area, then independently replays. It is not general automatic CAD repair. See [architecture](docs/presentation/architecture.svg) and the [editable deck](docs/presentation/GeoTree_Contest_Draft.pptx).
+## CAD Bench V3 Create-30
 
-## E06.2 ¬∑ Create-30
+Mean continuous reward out of 100 over the 30 Create tasks, not pass rate or a full 100-task leaderboard result.
 
-The GeoTree Create-30 score summary is **56.42/100** across 30 CAD Bench V3 text creation tasks. It combines the original GPT-6.2 Sol/high results with six local reruns; all 30 tasks have scores. Runtime, token, CAD and replay figures describe the original historical run. See the [evaluation report](docs/E06_2_GeoTree_Create30_Benchmark.md), [aggregate chart](docs/presentation/geotree_create30_comparison.png), [per-task CSV](docs/presentation/geotree_create30_scores.csv) and [actual artifact previews](docs/presentation/benchmark-artifact-previews.png). Studio reads the packaged summary offline; original CAD and traces are not published. The external leaderboard has different models and budgets; this is not an official ranking or causal ablation.
+| Result | Mean reward | Scope |
+| --- | ---: | --- |
+| GeoTree updated summary | **58.674551** | Per-task best across previously published results and collaborator reruns, not one independent 30-task run. [Update notes](docs/presentation/geotree_update_2026-12-05.md) ¬∑ [Scores](docs/presentation/geotree_create30_scores.csv) |
+| GeoTree GPT-6.2 Sol/high rerun snapshot | **56.416339** | Earlier published snapshot used in the [same-backbone comparison](docs/E06_4_Native_Codex_Baseline.md). |
+| Native Codex GPT-6.2 Sol/high | **49.176200** | Same tasks, different harness and token budget. 29 independent scores; one quota rejection contributes zero only to the aggregate. [Task pairs](docs/presentation/same_backbone_paired_scores.csv) |
+| GeoTree original E06.2 batch | **44.885018** | [Original report and resource metrics](docs/E06_2_GeoTree_Create30_Benchmark.md) ¬∑ [28 original FreeCAD files](docs/presentation/create30-original-fcstd/) |
+| GeoTree with DeepSeek | **17.645391** | Separately reported run with a different model and protocol. [DeepSeek summary](docs/presentation/geotree_create30_deepseek_summary.md) |
 
-## Historical E06 development scores
+Historical resource metrics and downloadable original CAD files belong to the original batch, not the later reruns. The per-task best summary is not a one-attempt baseline comparison.
 
-| Task | B0 native Codex | B1 raw | B2 passive evidence-gated |
-|---|---|---:|---:|
-| Hinge leaf | NOT_RUN | 0.000000 | FAILED / reward=null |
-| Power-strip housing | NOT_RUN | 0.000000 (same-artifact regrade) | 0.814775 |
+## Repository map
 
-[CSV](docs/presentation/benchmark_results.csv) and [acceptance](docs/E06_release_acceptance.md). Both power-strip artifacts replayed. B2 passed two basic checks, with no feedback-driven repair. This is not a causal comparison or a leaderboard result. B0 was not run because native subscription credential isolation was not verified.
-
-References: [CAD-Assistant, ICCV 2025](https://openaccess.thecvf.com/content/ICCV2025/html/Mallis_CAD-Assistant_Tool-Augmented_VLLMs_as_Generic_CAD_Task_Solvers_ICCV_2025_paper.html), [SPADA, ICML 2026](https://proceedings.mlr.press/v306/zheng26q.html), [DeciCAD, arXiv preprint](https://arxiv.org/abs/2610.21755), [CAD Bench V3](https://cadbench.ai/benchmark).
+[Core harness](src/geotree/) ¬∑ [Studio](studio/) ¬∑ [Windows bridge](bridge/windows/) ¬∑ [Synthetic CAD demos](examples/demo/) ¬∑ [Architecture](docs/presentation/architecture.svg)

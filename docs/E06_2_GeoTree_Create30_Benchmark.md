@@ -1,6 +1,6 @@
 # GeoTree E06.2｜CAD Bench V3 Create-30
 
-> 本页保留 2026-11-30 原始运行快照。按项目方更正，56.416339/100 来自后续一次完整的 Create-30 重跑，30 题均有评分；不是六题复跑后与旧批次拼接。更新后的分数和逐题图见 [最新汇总](presentation/geotree_create30_summary.md) 与 [逐题 CSV](presentation/geotree_create30_scores.csv)。本页的时间、Token、重放及表格均为原始运行记录。
+> 本页保留 2026-11-30 原始运行快照。本文分数、时间、Token、工件和重放统计均属于原始批次。后续 GPT-6.2 Sol/high 重跑快照为 [56.416339/100](https://github.com/Gypsophilazd/GeoTree/blob/6fce089290703db513875552db0d7bd617d85ac2/docs/presentation/geotree_create30_scores.csv)，用于 [E06.4 同模型对照](E06_4_Native_Codex_Baseline.md)。2026-12-05 的 [58.674551/100 更新汇总](presentation/geotree_create30_summary.md) 纳入协作者复跑后逐题取较高值，不是新的单次 30 题成绩。
 
 **COMPLETE 30/30**（快照时间 2026-11-30T21:28:47+08:00，UTC+8）。完整 Create-30 均分：**44.885018442012694**；与官方 Create 分差：**{'Claude Fable 5.1': -10.594981557987303, 'GPT-6 Astra': -7.374981557987304, 'Claude Opus 5.5': -5.984981557987304}**。未结束或未运行不填为 0，不将旧 E06 的 0.814775 合并，也不把样本均分与官方完整 30 题并列排名。
 
