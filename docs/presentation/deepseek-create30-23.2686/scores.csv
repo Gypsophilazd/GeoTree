@@ -1,0 +1,31 @@
+﻿task,status,raw_reward,terminal,source,wall_seconds,model_calls_completed,http_attempts,input_tokens,cached_input_tokens,output_tokens,total_tokens,usage_complete,fcstd_present,model_file,script_file
+freecad-03561c2ec4,SCORED,0.0,done,original,1086.937,2,,6258,0,32763,39021,False,,models/freecad-03561c2ec4/answer.FCStd,models/freecad-03561c2ec4/answer.py
+freecad-06a5c206229,SCORED,0.23950580729288962,done,original,974.172,2,2,5197,0,54931,60128,True,,models/freecad-06a5c206229/answer.FCStd,models/freecad-06a5c206229/answer.py
+freecad-0a7d0da980,SCORED,0.0,done,original,1026.75,2,2,10127,0,32006,42133,True,,models/freecad-0a7d0da980/answer.FCStd,models/freecad-0a7d0da980/answer.py
+freecad-0fe4ba14a9,SCORED,0.24720637539152857,done,original,974.969,3,3,8138,0,76939,85077,True,,models/freecad-0fe4ba14a9/answer.FCStd,models/freecad-0fe4ba14a9/answer.py
+freecad-171bcc8811,SCORED,0.24251728797836267,done,original,977.797,3,3,7854,0,132055,139909,True,,models/freecad-171bcc8811/answer.FCStd,models/freecad-171bcc8811/answer.py
+freecad-2002df3ce7,SCORED,0.0,done,original,1011.453,3,3,14757,0,101273,116030,True,,models/freecad-2002df3ce7/answer.FCStd,models/freecad-2002df3ce7/answer.py
+freecad-20ed84daa5,SCORED,0.0,cad_budget_exhausted,original,1012.484,3,3,9681,0,114737,124418,True,,models/freecad-20ed84daa5/answer.FCStd,models/freecad-20ed84daa5/answer.py
+freecad-37e718eb2a,SCORED,0.0,cad_budget_exhausted,network recovery,1648.625,3,7,19296,7296,135734,155030,False,False,,models/freecad-37e718eb2a/answer.py
+freecad-4f5de1d9fc,SCORED,0.0,cad_budget_exhausted,original,1248.843,3,3,9154,0,182604,191758,True,,models/freecad-4f5de1d9fc/answer.FCStd,models/freecad-4f5de1d9fc/answer.py
+freecad-58d768db95,SCORED,0.0,done,original,1076.718,3,3,10828,0,73937,84765,True,,models/freecad-58d768db95/answer.FCStd,models/freecad-58d768db95/answer.py
+freecad-5eb4588cc2,SCORED,0.9194080743864071,done,network recovery,1305.0,3,9,8694,3456,68427,77121,False,True,models/freecad-5eb4588cc2/answer.FCStd,models/freecad-5eb4588cc2/answer.py
+freecad-624f125cf7,SCORED,0.9988081692032953,done,network recovery,1303.687,3,7,6520,2304,78011,84531,False,True,models/freecad-624f125cf7/answer.FCStd,models/freecad-624f125cf7/answer.py
+freecad-6529918c99,SCORED,0.5999999999999999,done,original,1287.438,2,2,5501,0,56578,62079,True,,models/freecad-6529918c99/answer.FCStd,models/freecad-6529918c99/answer.py
+freecad-72ede22ab3,SCORED,0.0,cad_budget_exhausted,original,1493.813,4,4,13736,0,141510,155246,True,,,models/freecad-72ede22ab3/answer.py
+freecad-81ef58aebd,SCORED,0.0,cad_budget_exhausted,original,1495.047,3,3,8831,0,112735,121566,True,,models/freecad-81ef58aebd/answer.FCStd,models/freecad-81ef58aebd/answer.py
+freecad-86bef26ecb,SCORED,0.36907269896121975,done,original,1179.609,3,3,10187,0,77624,87811,True,,models/freecad-86bef26ecb/answer.FCStd,models/freecad-86bef26ecb/answer.py
+freecad-8a33b3d369,SCORED,0.0,done,original,1153.781,2,2,6003,0,60204,66207,True,,models/freecad-8a33b3d369/answer.FCStd,models/freecad-8a33b3d369/answer.py
+freecad-9c693cf020,SCORED,0.05512111627534933,done,original,1148.281,3,3,10559,0,66336,76895,True,,models/freecad-9c693cf020/answer.FCStd,models/freecad-9c693cf020/answer.py
+freecad-a3e3d21a30,SCORED,0.23395778939901485,done,network recovery,1187.329,2,5,4191,0,38039,42230,False,True,models/freecad-a3e3d21a30/answer.FCStd,models/freecad-a3e3d21a30/answer.py
+freecad-a9d339604f,SCORED,0.09394447954100316,done,network recovery,1426.672,3,7,11054,4352,80179,91233,False,True,models/freecad-a9d339604f/answer.FCStd,models/freecad-a9d339604f/answer.py
+freecad-aee2c7e191,SCORED,0.0,cad_budget_exhausted,original,1351.937,3,3,10344,0,87004,97348,True,,models/freecad-aee2c7e191/answer.FCStd,models/freecad-aee2c7e191/answer.py
+freecad-c85f6c45b8,SCORED,0.0,cad_budget_exhausted,original,1532.672,3,3,11927,0,121139,133066,True,,models/freecad-c85f6c45b8/answer.FCStd,models/freecad-c85f6c45b8/answer.py
+freecad-d35fc31114,SCORED,0.2569544753911286,done,original,1290.484,3,3,7365,0,105867,113232,True,,models/freecad-d35fc31114/answer.FCStd,models/freecad-d35fc31114/answer.py
+freecad-d3e6e6c29f,SCORED,0.0,done,original,1252.64,3,3,10900,0,109172,120072,True,,models/freecad-d3e6e6c29f/answer.FCStd,models/freecad-d3e6e6c29f/answer.py
+freecad-e5f71d8ec5,SCORED,0.2671796151331411,done,original,978.813,3,3,6004,0,88643,94647,True,,models/freecad-e5f71d8ec5/answer.FCStd,models/freecad-e5f71d8ec5/answer.py
+freecad-e6ffa6880d,SCORED,0.15179690660287043,done,original,985.25,3,3,9128,0,69808,78936,True,,models/freecad-e6ffa6880d/answer.FCStd,models/freecad-e6ffa6880d/answer.py
+freecad-e9862c9ab6,SCORED,0.999276106123867,done,original,968.922,2,2,2763,0,20317,23080,True,,models/freecad-e9862c9ab6/answer.FCStd,models/freecad-e9862c9ab6/answer.py
+freecad-ed2e296d89,SCORED,0.0,done,original,1124.25,2,2,8278,0,43325,51603,True,,models/freecad-ed2e296d89/answer.FCStd,models/freecad-ed2e296d89/answer.py
+freecad-fa0a1abef3,SCORED,0.43082470819343277,done,original,1219.219,2,2,6711,0,53303,60014,True,,models/freecad-fa0a1abef3/answer.FCStd,models/freecad-fa0a1abef3/answer.py
+freecad-fa435b60b2,SCORED,0.8750000000000001,done,original,932.906,2,2,2938,0,22928,25866,True,,models/freecad-fa435b60b2/answer.FCStd,models/freecad-fa435b60b2/answer.py
