@@ -16,9 +16,13 @@ def cad(job,src,tag='artifact',replay=False):
   cmd+=['--mount',f'type=bind,source={p},target={t}'+(','+mode if mode else '')]
  cmd+=['--workdir','/app','--entrypoint','/bin/bash',IMAGE,'-ec',
  'cp /in/answer.py /app/answer.py; timeout -k 2 60 '+('freecadcmd /app/answer.py </dev/null' if replay else '/opt/conda/bin/python -I /in/trace_worker.py')+
- '; test -s /app/answer.FCStd; timeout -k 2 35 /opt/conda/bin/python -I /in/snapshot.py; cp /app/answer.FCStd /out/answer.FCStd']
- r=subprocess.run(cmd,capture_output=True,text=True,timeout=110);(job/(tag+'.log')).write_text(r.stdout+'\n'+r.stderr)
- if r.returncode:raise ValueError('FreeCAD exit '+str(r.returncode)+': '+r.stderr[-1500:])
+ '; test -s /app/answer.FCStd; cp /app/answer.FCStd /out/answer.FCStd; timeout -k 2 300 /opt/conda/bin/python -I /in/snapshot.py']
+ r=subprocess.run(cmd,capture_output=True,text=True,timeout=390);(job/(tag+'.log')).write_text(r.stdout+'\n'+r.stderr)
+ if r.returncode:
+  if r.returncode==124:
+   stage='特征预览导出超过 300 秒' if (out/'answer.FCStd').is_file() else 'FreeCAD 建模执行超过 60 秒'
+   raise ValueError(stage+'；'+('模型文件已保存，尚未完成检查' if (out/'answer.FCStd').is_file() else '没有保存模型文件'))
+  raise ValueError('FreeCAD 执行失败（退出码 '+str(r.returncode)+'）：'+(r.stderr or r.stdout or '无详细错误输出')[-1500:])
  m=json.loads((out/'steps.json').read_text())
  if sha(out/'answer.FCStd')!=m['artifact_sha256']:raise ValueError('SHA mismatch')
  return m
@@ -30,7 +34,7 @@ def preview_existing(source,out):
       '--tmpfs','/tmp:rw,nosuid,nodev,size=64m,mode=1777','-e','HOME=/tmp','-e','OMP_NUM_THREADS=1']
  for p,d in [(source,'/app/answer.FCStd'),(ROOT/'studio/backend/snapshot.py','/in/snapshot.py'),(out,'/out')]:
   cmd+=['--mount',f'type=bind,source={p.resolve()},target={d}'+('' if d=='/out' else ',readonly')]
- r=subprocess.run(cmd+['--entrypoint','/usr/bin/timeout',IMAGE,'35s','/opt/conda/bin/python','-I','/in/snapshot.py'],capture_output=True,text=True,timeout=42)
+ r=subprocess.run(cmd+['--entrypoint','/usr/bin/timeout',IMAGE,'300s','/opt/conda/bin/python','-I','/in/snapshot.py'],capture_output=True,text=True,timeout=310)
  (out/'mesh.log').write_text(r.stdout+'\n'+r.stderr)
  if r.returncode:raise ValueError('Preview export failed: '+r.stderr[-1500:])
  m=json.loads((out/'steps.json').read_text())

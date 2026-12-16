@@ -1,0 +1,8 @@
+{
+  "score": 0.0,
+  "geometry_similarity": 0.0,
+  "cad_spec_consistency": 0.9,
+  "combined": 0.0,
+  "geometry_similarity_reason": "face count differs by 52% (candidate=15, reference=31; threshold 50%) \u2014 candidate likely represents a structurally different part; gated geometry to 0.0",
+  "cad_spec_consistency_reason": "spec.json vs answer.FCStd: spec_score=0.900 (15/16 consistent, 0 inconsistent, 1 not_found; failure_budget=10)"
+}

@@ -1,0 +1,8 @@
+{
+  "score": 0.0,
+  "geometry_similarity": 0.0,
+  "cad_spec_consistency": 0.5,
+  "combined": 0.0,
+  "geometry_similarity_reason": "reference.FCStd vs answer.FCStd: OCCT OBB maximum relative error 13.906% >= 10.000% threshold; gated geometry to 0.0",
+  "cad_spec_consistency_reason": "spec.json vs answer.FCStd: spec_score=0.500 (10/15 consistent, 0 inconsistent, 5 not_found; failure_budget=10)"
+}
