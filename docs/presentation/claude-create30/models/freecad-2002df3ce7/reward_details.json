@@ -1,0 +1,8 @@
+{
+  "score": 0.0,
+  "geometry_similarity": 0.4449247981978482,
+  "cad_spec_consistency": 0.0,
+  "combined": 0.0,
+  "geometry_similarity_reason": "reference.FCStd vs answer.FCStd: overall=0.445 [solid_count=1 (matched)] (surface_types=0.185, volume=0.918, surface_area=1.000, principal_moments=1.000, icp=0.000); surface_types_diff=6.527% (Close); volume_diff=0.121% (Close); surface_area_diff=0.018% (Matched); bbox_diff=0.000% (OCCT OBB; gate passed); principal_moments_diff=0.148% (Matched); icp[reference.FCStd vs answer.FCStd: reward=0.000 rmse=1.7653e+00 max_residual=1.7480e+01 mm]",
+  "cad_spec_consistency_reason": "spec.json vs answer.FCStd: spec_score=0.000 (74/86 consistent, 0 inconsistent, 12 not_found; failure_budget=10)"
+}

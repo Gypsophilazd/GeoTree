@@ -10,6 +10,18 @@ from geotree.paired_agent import atomic,Mailbox,Budget
 MODEL_SEC=600
 WALL_SEC=2600
 
+def selected_instruction(original, environ=None):
+    environ=os.environ if environ is None else environ
+    override=environ.get('E06_AGENT_INSTRUCTION')
+    override_sha=environ.get('E06_AGENT_INSTRUCTION_SHA')
+    if bool(override)!=bool(override_sha):raise ValueError('agent_instruction_path_and_hash_required')
+    if not override:return original
+    candidate=Path(override).read_bytes()
+    if hashlib.sha256(candidate).hexdigest()!=override_sha:raise ValueError('agent_instruction_hash_mismatch')
+    text=candidate.decode('utf-8').replace('\r\n','\n').replace('\r','\n').strip()
+    if not text:raise ValueError('agent_instruction_empty')
+    return text
+
 class RecoveryMailbox(Mailbox):
     async def propose(self, obs):
         i=obs['turn']
@@ -112,6 +124,7 @@ class RecoveryAgent(EnhancedAgent):
             if hashlib.sha256(frozen).hexdigest()!=os.environ['E06_PUBLIC_SHA'] or instruction.strip()!=frozen.decode().strip():
                 raise ValueError('task_instruction_mismatch')
             text=frozen.decode().strip()
+            text=selected_instruction(text)
             p=self.logs_dir/'public-instruction.md';p.write_text(text,encoding='utf-8')
             await self.budget.bound(lambda:environment.upload_file(p,'/opt/geotree-k/instruction.md'),8)
             r=await self.budget.bound(lambda:environment.exec('chown root:root /opt/geotree-k/instruction.md && chmod 444 /opt/geotree-k/instruction.md',timeout_sec=5),7)
